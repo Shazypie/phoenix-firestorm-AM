@@ -379,7 +379,9 @@ def check_results(plan, records, jobs, artifacts, matrix_result):
     rows = []
     for cell in plan['cells']:
         key = cell_key(cell)
-        matches = [job for job in jobs if job['name'] == f'Build / {key}']
+        # A reusable-workflow caller prefixes job names, e.g. 'release / Build / ...'.
+        matches = [job for job in jobs if job['name'] == f'Build / {key}'
+                   or job['name'].endswith(f' / Build / {key}')]
         job = matches[0] if len(matches) == 1 else {}
         state = job.get('conclusion') or 'missing'
         failed_steps = [step['name'] for step in job.get('steps', [])

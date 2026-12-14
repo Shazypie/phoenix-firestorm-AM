@@ -78,6 +78,12 @@ class CIWorkflow(Workspace):
         self.assertTrue(gate['passed'])
         self.assertEqual(len(gate['results']), 12)
 
+    def test_reusable_workflow_job_name_prefix_is_matched(self):
+        plan, records, jobs, artifacts = self.fixture()
+        for job in jobs:
+            job['name'] = 'release / ' + job['name']
+        self.assertTrue(ci.check_results(plan, records, jobs, artifacts, 'success')['passed'])
+
     def test_failure_cancellation_timeout_and_missing_job_block(self):
         for conclusion in ('failure', 'cancelled', 'timed_out', None):
             with self.subTest(conclusion=conclusion):
