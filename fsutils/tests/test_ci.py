@@ -89,6 +89,11 @@ class CIWorkflow(Workspace):
         plan = ci.read_json('ci-plan.json')
         self.assertEqual(plan['release_type'], 'Release')
         self.assertEqual(plan['cells'], [{'os': 'macos-15', 'grid': 'sl', 'variant': 'regular'}])
+        os.environ['RELEASE_MACOS_RUNNER'] = 'macos-15-intel'
+        with patch.object(ci.subprocess, 'check_output', return_value='123'):
+            ci.prepare(argparse.Namespace(mac_only=False))
+        self.assertEqual(ci.read_json('ci-plan.json')['cells'],
+                         [{'os': 'macos-15-intel', 'grid': 'sl', 'variant': 'regular'}])
         os.environ['RELEASE_GRID'] = 'nonexistent'
         with patch.object(ci.subprocess, 'check_output', return_value='123'), self.assertRaises(ValueError):
             ci.prepare(argparse.Namespace(mac_only=False))

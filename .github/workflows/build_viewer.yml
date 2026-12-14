@@ -15,6 +15,11 @@ on:
         type: string
         required: false
         default: ''
+      release_macos_runner:
+        description: 'Optional: macOS runner label, e.g. macos-15-intel'
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       include_tracy:
@@ -83,6 +88,7 @@ jobs:
           RELEASE_PLATFORM: ${{ inputs.release_platform }}
           RELEASE_GRID: ${{ inputs.release_grid }}
           RELEASE_VARIANT: ${{ inputs.release_variant }}
+          RELEASE_MACOS_RUNNER: ${{ inputs.release_macos_runner }}
           INCLUDE_TRACY: ${{ inputs.include_tracy }}
           OVERRIDE_SIGNING: ${{ inputs.override_signing }}
         run: python fsutils/ci.py prepare
@@ -667,6 +673,7 @@ jobs:
           RELEASE_PLATFORM: ${{ inputs.release_platform }}
           RELEASE_GRID: ${{ inputs.release_grid }}
           RELEASE_VARIANT: ${{ inputs.release_variant }}
+          RELEASE_MACOS_RUNNER: ${{ inputs.release_macos_runner }}
           INCLUDE_TRACY: ${{ inputs.include_tracy }}
           OVERRIDE_SIGNING: ${{ inputs.override_signing }}
         run: python fsutils/ci.py prepare

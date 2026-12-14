@@ -14,4 +14,6 @@ jobs:
       # Personal builds: Second Life only, universal (arm64 + x86_64), runs on every Mac.
       release_grid: sl
       release_variant: regular
+      # arm64 macOS runners are often unavailable; Intel runners still build the universal app.
+      release_macos_runner: macos-15-intel
     secrets: inherit

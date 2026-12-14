@@ -146,6 +146,10 @@ def prepare(args):
                 cells = [cell for cell in cells if cell[key] == wanted]
         if not cells:
             raise ValueError('The release filters select no build cells')
+        # Optional macOS runner label, e.g. macos-15-intel when arm64 runners are scarce.
+        runner = os.environ.get('RELEASE_MACOS_RUNNER')
+        if runner:
+            cells = [dict(cell, os=runner) if cell['os'].startswith('macos-') else cell for cell in cells]
     version = Path('indra/newview/VIEWER_VERSION_FS.txt').read_text().strip()
     build = subprocess.check_output(['git', 'rev-list', '--count', 'HEAD'], text=True).strip()
     required = signing_required(channel, os.environ.get('OVERRIDE_SIGNING') == 'true')
