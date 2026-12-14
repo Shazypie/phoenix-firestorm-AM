@@ -15909,4 +15909,44 @@ Set the camera bookmark "[NAME]" to the current camera view? Its old view is rep
      yestext="Replace"/>
   </notification>
   <!-- </FS:Trish> -->
+  <!-- <FS> Script, notecard and folder uploads -->
+  <notification
+   icon="alertmodal.tga"
+   name="FSBulkUploadTextFailed"
+   type="notify">
+    <tag>fail</tag>
+Could not upload &quot;[NAME]&quot;: [REASON].
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSBulkUploadTextTooLarge"
+   type="notify">
+    <tag>fail</tag>
+&quot;[NAME]&quot; was not uploaded because it is larger than [MAX] bytes, the limit for scripts and notecards.
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSBulkUploadScriptErrors"
+   type="notify">
+    <tag>fail</tag>
+The script &quot;[NAME]&quot; was uploaded but did not compile:
+[ERRORS]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSBulkUploadFolderTooMany"
+   type="alertmodal">
+The selected folder contains more than [MAX] files that can be uploaded. Choose a smaller folder.
+    <usetemplate
+     name="okbutton"
+     yestext="OK"/>
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSBulkUploadFolderCreateFailed"
+   type="notify">
+    <tag>fail</tag>
+Could not create the inventory folder &quot;[NAME]&quot;, so the files in it were not uploaded.
+  </notification>
+  <!-- </FS> -->
 </notifications>

@@ -772,6 +772,14 @@
         function="Upload.CalculateCosts"
         parameter="Bulk Upload,texture" />
     </menu_item_call>
+    <menu_item_call
+     label="Folder..."
+     layout="topleft"
+     name="Upload Folder">
+       <menu_item_call.on_click
+        function="Inventory.FileUploadLocation"
+        parameter="upload_folder" />
+    </menu_item_call>
   </menu>
   <menu
    label="Use as default for"

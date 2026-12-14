@@ -1,0 +1,59 @@
+/**
+ * @file fsbulkupload.h
+ * @brief Bulk upload helpers: scripts and notecards from text files, and whole folders
+ *
+ * $LicenseInfo:firstyear=2026&license=fsviewerlgpl$
+ * Phoenix Firestorm Viewer Source Code
+ * Copyright (C) 2026, The Phoenix Firestorm Project, Inc.
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation;
+ * version 2.1 of the License only.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this library; if not, write to the Free Software
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+ *
+ * The Phoenix Firestorm Project, Inc., 1831 Oakwood Drive, Fairmont, Minnesota 56031-3225 USA
+ * http://www.firestormviewer.org
+ * $/LicenseInfo$
+ */
+
+#ifndef FS_BULKUPLOAD_H
+#define FS_BULKUPLOAD_H
+
+#include "llassettype.h"
+#include "lluuid.h"
+
+#include <string>
+#include <vector>
+
+namespace FSBulkUpload
+{
+    // .lsl uploads as a script; .txt and .md upload as notecards.
+    bool getTextAssetType(const std::string& extension, LLAssetType::EType& asset_type);
+
+    // True if bulk or folder upload can handle this file.
+    bool isSupportedFile(const std::string& filename);
+
+    // Creates a script or notecard named item_name in dest_folder (or the default
+    // folder for its type when dest_folder is null) and uploads the file's text into it.
+    void uploadTextFile(const std::string& filename, const std::string& item_name, const LLUUID& dest_folder);
+
+    // Asks for a folder on disk, then offers to upload every supported file in it,
+    // recreating its subfolders inside dest_folder (or My Inventory when null).
+    void pickFolderAndUpload(const LLUUID& dest_folder);
+
+    // Creates the inventory folder tree for source_root inside dest_folder and
+    // uploads each file into the inventory folder matching its folder on disk.
+    void uploadFolder(const std::string& source_root, const std::vector<std::string>& files,
+                      bool allow_2k, const LLUUID& dest_folder);
+}
+
+#endif // FS_BULKUPLOAD_H

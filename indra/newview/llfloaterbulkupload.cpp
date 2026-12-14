@@ -32,8 +32,17 @@
 #include "lltextbox.h"
 #include "llviewercontrol.h"
 #include "llviewermenufile.h"
+// <FS> Choose upload destination / folder upload
+#include "fsbulkupload.h"
+#include "fsfloaterinventoryfolderpicker.h"
+#include "llinventorymodel.h"
+#include "llviewerinventory.h"
+// </FS>
 
-constexpr S32 MAX_HEIGH = 211;
+// <FS> Room for the destination row
+//constexpr S32 MAX_HEIGH = 211;
+constexpr S32 MAX_HEIGH = 238;
+// </FS>
 
 LLFloaterBulkUpload::LLFloaterBulkUpload(const LLSD& key)
 :   LLModalDialog(key, true)
@@ -42,6 +51,7 @@ LLFloaterBulkUpload::LLFloaterBulkUpload(const LLSD& key)
     mUploadCount = key["upload_count"].asInteger();
     mHas2kTextures = key["has_2k_textures"].asBoolean();
     mDestinationFolderId = key["dest"];
+    mSourceRoot = key["source_root"].asString(); // <FS> Folder upload
     if (key["files"].isArray())
     {
         const LLSD& files = key["files"];
@@ -69,6 +79,12 @@ bool LLFloaterBulkUpload::postBuild()
     mCheckboxPanel = getChild<LLPanel>("checkbox_panel", true);
     mLinkPanel = getChild<LLPanel>("link_panel", true);
     mWarningPanel = getChild<LLPanel>("warning_panel", true);
+
+    // <FS> Choose upload destination
+    mDestinationLabel = getChild<LLTextBox>("destination_folder");
+    childSetAction("choose_folder_btn", [this](void*) { onClickChooseFolder(); }, this);
+    updateDestination();
+    // </FS>
 
     mCheckboxUpload2K = getChild<LLUICtrl>("upload_2k");
     mCheckboxUpload2K->setCommitCallback([this](LLUICtrl* ctrl, const LLSD& data) { onUpload2KCheckBox(); });
@@ -126,9 +142,52 @@ void LLFloaterBulkUpload::onUpload2KCheckBox()
 
 void LLFloaterBulkUpload::onClickUpload()
 {
-    do_bulk_upload(mFiles, mAllow2kTextures, mDestinationFolderId);
+    // <FS> Folder upload recreates the folder tree in inventory
+    //do_bulk_upload(mFiles, mAllow2kTextures, mDestinationFolderId);
+    if (!mSourceRoot.empty())
+    {
+        FSBulkUpload::uploadFolder(mSourceRoot, mFiles, mAllow2kTextures, mDestinationFolderId);
+    }
+    else
+    {
+        do_bulk_upload(mFiles, mAllow2kTextures, mDestinationFolderId);
+    }
+    // </FS>
     closeFloater();
 }
+
+// <FS> Choose upload destination
+void LLFloaterBulkUpload::onClickChooseFolder()
+{
+    LLHandle<LLFloater> handle = getHandle();
+    FSFloaterInventoryFolderPicker::show(mDestinationFolderId, [handle](const LLUUID& folder_id)
+    {
+        if (auto self = static_cast<LLFloaterBulkUpload*>(handle.get()))
+        {
+            self->mDestinationFolderId = folder_id;
+            self->updateDestination();
+        }
+    });
+}
+
+void LLFloaterBulkUpload::updateDestination()
+{
+    std::string folder_name;
+    if (const LLViewerInventoryCategory* cat = gInventory.getCategory(mDestinationFolderId))
+    {
+        folder_name = cat->getName();
+    }
+    else if (!mSourceRoot.empty())
+    {
+        folder_name = getString("my_inventory");
+    }
+    else
+    {
+        folder_name = getString("default_folders");
+    }
+    mDestinationLabel->setTextArg("[FOLDER]", folder_name);
+}
+// </FS>
 
 
 void LLFloaterBulkUpload::onClickCancel()

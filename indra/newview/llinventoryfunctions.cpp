@@ -89,6 +89,7 @@
 #include "llviewerfoldertype.h"
 #include "llviewerobjectlist.h"
 #include "llviewermenufile.h"
+#include "fsbulkupload.h" // <FS> Folder upload
 #include "llviewerregion.h"
 #include "llviewerwindow.h"
 #include "llvoavatarself.h"
@@ -4241,6 +4242,12 @@ void LLInventoryAction::fileUploadLocation(const LLUUID& dest_id, const std::str
     {
         LLFilePickerReplyThread::startPicker(boost::bind(&upload_bulk, _1, _2, true, dest_id), LLFilePicker::FFLOAD_ALL, true);
     }
+    // <FS> Upload a whole folder from disk into this folder
+    else if (action == "upload_folder")
+    {
+        FSBulkUpload::pickFolderAndUpload(dest_id);
+    }
+    // </FS>
 }
 
 bool LLInventoryAction::isFileUploadLocation(const LLUUID& dest_id, const std::string& action)

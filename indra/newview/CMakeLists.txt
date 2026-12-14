@@ -110,6 +110,7 @@ set(viewer_SOURCE_FILES
     fsavatarrenderpersistence.cpp
     fsavatarsearchmenu.cpp
     fsblocklistmenu.cpp
+    fsbulkupload.cpp
     fscameralinks.cpp
     fschathistory.cpp
     fschatoptionsmenu.cpp
@@ -135,6 +136,7 @@ set(viewer_SOURCE_FILES
     fsfloatergrouptitles.cpp
     fsgrouptitleregionmgr.cpp
     fsfloaterimport.cpp
+    fsfloaterinventoryfolderpicker.cpp
     fsaiassistant.cpp
     fsaiautosuggest.cpp
     fsfloateraisuggestions.cpp
@@ -990,6 +992,7 @@ set(viewer_HEADER_FILES
     fsavatarrenderpersistence.h
     fsavatarsearchmenu.h
     fsblocklistmenu.h
+    fsbulkupload.h
     fscameralinks.h
     fschathistory.h
     fschatoptionsmenu.h
@@ -1016,6 +1019,7 @@ set(viewer_HEADER_FILES
     fsfloatergrouptitles.h
     fsgrouptitleregionmgr.h
     fsfloaterimport.h
+    fsfloaterinventoryfolderpicker.h
     fsaiassistant.h
     fsaiautosuggest.h
     fsfloateraisuggestions.h

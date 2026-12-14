@@ -1178,6 +1178,10 @@ std::unique_ptr<std::vector<std::string>> LLFilePicker::navOpenFilterProc(ELoadF
             allowedv->push_back("oxp");
             //allowedv->push_back("hpa");
             // </FS:CR>
+            // <FS> Bulk upload of notecards
+            allowedv->push_back("txt");
+            allowedv->push_back("md");
+            // </FS>
         case FFLOAD_IMAGE:
             allowedv->push_back("jpg");
             allowedv->push_back("jpeg");

@@ -67,6 +67,7 @@
 #include "lltrans.h"
 #include "llfloaterbuycurrency.h"
 #include "llviewerassetupload.h"
+#include "fsbulkupload.h" // <FS> Script, notecard and folder uploads
 
 // linden libraries
 #include "llfilesystem.h"
@@ -565,6 +566,14 @@ void do_bulk_upload(std::vector<std::string> filenames, bool allow_2k, const LLU
         U32 codec;
         S32 expected_upload_cost = 0;
 
+        // <FS> Upload .lsl files as scripts and .txt/.md files as notecards
+        if (FSBulkUpload::getTextAssetType(ext, asset_type))
+        {
+            FSBulkUpload::uploadTextFile(filename, asset_name, dest);
+            continue;
+        }
+        // </FS>
+
         if (LLResourceUploadInfo::findAssetTypeAndCodecOfExtension(ext, asset_type, codec))
         {
             bool resource_upload = false;
@@ -759,6 +768,14 @@ bool get_bulk_upload_expected_cost(
         U32 codec;
         S32 cost;
 
+        // <FS> Scripts and notecards are free to create
+        if (FSBulkUpload::getTextAssetType(ext, asset_type))
+        {
+            file_count++;
+            continue;
+        }
+        // </FS>
+
         if (LLResourceUploadInfo::findAssetTypeAndCodecOfExtension(ext, asset_type, codec))
         {
             if (asset_type == LLAssetType::AT_TEXTURE && allow_2k)
@@ -851,7 +868,14 @@ bool get_bulk_upload_expected_cost(
     return file_count > 0;
 }
 
+// <FS> Folder upload: same as upload_bulk, but source_root recreates that folder's tree in inventory
 void upload_bulk(const std::vector<std::string>& filtered_filenames, bool allow_2k, const LLUUID& dest)
+{
+    upload_bulk_from_folder(filtered_filenames, allow_2k, dest, std::string());
+}
+
+void upload_bulk_from_folder(const std::vector<std::string>& filtered_filenames, bool allow_2k, const LLUUID& dest, const std::string& source_root)
+// </FS>
 {
     S32 expected_upload_cost;
     S32 expected_upload_count;
@@ -864,6 +888,7 @@ void upload_bulk(const std::vector<std::string>& filtered_filenames, bool allow_
         key["upload_count"] = expected_upload_count;
         key["has_2k_textures"] = (textures_2k_count > 0);
         key["dest"] = dest;
+        key["source_root"] = source_root; // <FS> Folder upload
 
         // <FS:Ansariel> Check balance before trying to upload
         S32 current_balance = gStatusBar->getBalance();
@@ -1020,6 +1045,21 @@ class LLFileUploadBulk : public view_listener_t
         return true;
     }
 };
+
+// <FS> Upload a whole folder from disk
+class FSFileUploadFolder : public view_listener_t
+{
+    bool handleEvent(const LLSD& userdata)
+    {
+        if (gAgentCamera.cameraMouselook())
+        {
+            gAgentCamera.changeCameraToDefault();
+        }
+        FSBulkUpload::pickFolderAndUpload(LLUUID::null);
+        return true;
+    }
+};
+// </FS>
 
 // <FS:CR> Import Linkset
 class FSFileImportLinkset : public view_listener_t
@@ -1663,6 +1703,7 @@ void init_menu_file()
     view_listener_t::addCommit(new LLFileUploadModel(), "File.UploadModel");
     view_listener_t::addCommit(new LLFileUploadMaterial(), "File.UploadMaterial");
     view_listener_t::addCommit(new LLFileUploadBulk(), "File.UploadBulk");
+    view_listener_t::addCommit(new FSFileUploadFolder(), "File.UploadFolder"); // <FS> Folder upload
     view_listener_t::addCommit(new LLFileCloseWindow(), "File.CloseWindow");
     view_listener_t::addCommit(new LLFileCloseAllWindows(), "File.CloseAllWindows");
     view_listener_t::addEnable(new LLFileEnableCloseWindow(), "File.EnableCloseWindow");

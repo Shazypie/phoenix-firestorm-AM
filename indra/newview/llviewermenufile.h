@@ -86,6 +86,14 @@ void upload_bulk(
     bool allow_2k,
     const LLUUID& dest);
 
+// <FS> Folder upload: source_root, when set, recreates that folder's tree in inventory.
+void upload_bulk_from_folder(
+    const std::vector<std::string>& filtered_filenames,
+    bool allow_2k,
+    const LLUUID& dest,
+    const std::string& source_root);
+// </FS>
+
 //consider moving all file pickers below to more suitable place
 class LLFilePickerThread : public LLThread
 { //multi-threaded file picker (runs system specific file picker in background and calls "notify" from main thread)

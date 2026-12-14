@@ -7,13 +7,19 @@
  header_height="10"
  bg_opaque_image="Window_NoTitle_Foreground"
  bg_alpha_image="Window_NoTitle_Background"
- height="207"
+ height="234"
  layout="topleft"
  name="bulk_upload"
  width="430">
+    <floater.string name="default_folders">
+        default folder for each type
+    </floater.string>
+    <floater.string name="my_inventory">
+        My Inventory
+    </floater.string>
     <layout_stack
       follows="all"
-      height="203"
+      height="230"
       layout="topleft"
       left="8"
       animate="false"
@@ -38,6 +44,34 @@
              wrap="true">
                 Number of items to upload: [COUNT]
             </text>
+        </layout_panel>
+        <layout_panel
+          follows="all"
+          height="27"
+          layout="topleft"
+          auto_resize="false"
+          visible="true"
+          name="destination_panel">
+            <text
+             follows="left|top|right"
+             layout="topleft"
+             top="6"
+             left="20"
+             right="-112"
+             name="destination_folder"
+             height="20"
+             use_ellipses="true">
+                Upload to: [FOLDER]
+            </text>
+            <button
+             follows="top|right"
+             height="23"
+             label="Choose..."
+             layout="topleft"
+             name="choose_folder_btn"
+             top="2"
+             right="-20"
+             width="86" />
         </layout_panel>
         <layout_panel
           follows="all"

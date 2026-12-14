@@ -47,6 +47,7 @@
 #include "llfloaterbuildoptions.h"
 #include "llfloaterbulkpermission.h"
 #include "llfloaterbulkupload.h"
+#include "fsfloaterinventoryfolderpicker.h" // <FS> Upload destination picker
 #include "llfloaterbump.h"
 #include "llfloaterbuy.h"
 #include "llfloaterbuycontents.h"
@@ -423,6 +424,7 @@ void LLViewerFloaterReg::registerFloaters()
     LLFloaterReg::add("build", "floater_tools.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterTools>);
     LLFloaterReg::add("build_options", "floater_build_options.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterBuildOptions>);
     LLFloaterReg::add("bulk_upload", "floater_bulk_upload.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterBulkUpload>);
+    LLFloaterReg::add("fs_inventory_folder_picker", "floater_fs_inventory_folder_picker.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<FSFloaterInventoryFolderPicker>); // <FS> Upload destination picker
     LLFloaterReg::add("bumps", "floater_bumps.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterBump>);
 
     LLFloaterReg::add("camera", "floater_camera.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterCamera>);

@@ -47,6 +47,8 @@ protected:
 
     void onClickUpload();
     void onClickCancel();
+    void onClickChooseFolder(); // <FS> Choose upload destination
+    void updateDestination(); // <FS> Choose upload destination
 
 private:
     LLUICtrl* mCheckboxUpload2K = nullptr;
@@ -55,11 +57,13 @@ private:
     LLPanel* mCheckboxPanel = nullptr;
     LLPanel* mLinkPanel = nullptr;
     LLPanel* mWarningPanel = nullptr;
+    LLTextBox* mDestinationLabel = nullptr; // <FS> Choose upload destination
 
     std::vector<std::string> mFiles;
     bool mAllow2kTextures = true;
     bool mHas2kTextures = false;
     LLUUID mDestinationFolderId;
+    std::string mSourceRoot; // <FS> Folder upload: the folder on disk, if any
     S32 mUploadCost = 0;
     S32 mUploadCount = 0;
 };
