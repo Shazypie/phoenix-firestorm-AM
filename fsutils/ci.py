@@ -139,6 +139,13 @@ def prepare(args):
             raise ValueError(f'Unsupported release platform: {platform}')
         channel = 'Release'
         cells = [cell for cell in cells if cell['os'].startswith(platform + '-')]
+        # Optional narrowing for personal release builds, e.g. only sl/regular.
+        for key in ('grid', 'variant'):
+            wanted = os.environ.get('RELEASE_' + key.upper())
+            if wanted:
+                cells = [cell for cell in cells if cell[key] == wanted]
+        if not cells:
+            raise ValueError('The release filters select no build cells')
     version = Path('indra/newview/VIEWER_VERSION_FS.txt').read_text().strip()
     build = subprocess.check_output(['git', 'rev-list', '--count', 'HEAD'], text=True).strip()
     required = signing_required(channel, os.environ.get('OVERRIDE_SIGNING') == 'true')

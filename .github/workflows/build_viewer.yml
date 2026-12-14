@@ -5,6 +5,16 @@ on:
       release_platform:
         type: string
         required: true
+      release_grid:
+        description: 'Optional: only build this grid (sl or os)'
+        type: string
+        required: false
+        default: ''
+      release_variant:
+        description: 'Optional: only build this variant (regular or avx)'
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       include_tracy:
@@ -71,6 +81,8 @@ jobs:
         id: plan
         env:
           RELEASE_PLATFORM: ${{ inputs.release_platform }}
+          RELEASE_GRID: ${{ inputs.release_grid }}
+          RELEASE_VARIANT: ${{ inputs.release_variant }}
           INCLUDE_TRACY: ${{ inputs.include_tracy }}
           OVERRIDE_SIGNING: ${{ inputs.override_signing }}
         run: python fsutils/ci.py prepare
@@ -653,6 +665,8 @@ jobs:
         env:
           # Must match the prepare job, or the gate expects every platform and the wrong channel.
           RELEASE_PLATFORM: ${{ inputs.release_platform }}
+          RELEASE_GRID: ${{ inputs.release_grid }}
+          RELEASE_VARIANT: ${{ inputs.release_variant }}
           INCLUDE_TRACY: ${{ inputs.include_tracy }}
           OVERRIDE_SIGNING: ${{ inputs.override_signing }}
         run: python fsutils/ci.py prepare

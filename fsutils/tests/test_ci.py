@@ -78,6 +78,21 @@ class CIWorkflow(Workspace):
         self.assertTrue(gate['passed'])
         self.assertEqual(len(gate['results']), 12)
 
+    def test_release_grid_and_variant_narrow_the_matrix(self):
+        version = Path('indra/newview/VIEWER_VERSION_FS.txt')
+        version.parent.mkdir(parents=True)
+        version.write_text('7.3.0')
+        os.environ.update(GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_REF_NAME='master',
+                          RELEASE_PLATFORM='macos', RELEASE_GRID='sl', RELEASE_VARIANT='regular')
+        with patch.object(ci.subprocess, 'check_output', return_value='123'):
+            ci.prepare(argparse.Namespace(mac_only=False))
+        plan = ci.read_json('ci-plan.json')
+        self.assertEqual(plan['release_type'], 'Release')
+        self.assertEqual(plan['cells'], [{'os': 'macos-15', 'grid': 'sl', 'variant': 'regular'}])
+        os.environ['RELEASE_GRID'] = 'nonexistent'
+        with patch.object(ci.subprocess, 'check_output', return_value='123'), self.assertRaises(ValueError):
+            ci.prepare(argparse.Namespace(mac_only=False))
+
     def test_reusable_workflow_job_name_prefix_is_matched(self):
         plan, records, jobs, artifacts = self.fixture()
         for job in jobs:

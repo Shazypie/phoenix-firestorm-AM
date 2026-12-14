@@ -11,4 +11,7 @@ jobs:
     uses: ./.github/workflows/build_viewer.yml
     with:
       release_platform: macos
+      # Personal builds: Second Life only, universal (arm64 + x86_64), runs on every Mac.
+      release_grid: sl
+      release_variant: regular
     secrets: inherit
