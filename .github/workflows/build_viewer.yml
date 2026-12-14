@@ -651,6 +651,8 @@ jobs:
           python-version: '3.11'
       - name: Recreate CI plan independently of failed build runners
         env:
+          # Must match the prepare job, or the gate expects every platform and the wrong channel.
+          RELEASE_PLATFORM: ${{ inputs.release_platform }}
           INCLUDE_TRACY: ${{ inputs.include_tracy }}
           OVERRIDE_SIGNING: ${{ inputs.override_signing }}
         run: python fsutils/ci.py prepare
