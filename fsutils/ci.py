@@ -74,6 +74,9 @@ def release_type(event, branch, profiling=False):
 def signing_required(channel, override=False, platform='Windows'):
     # Preserve Developer ID signing and notarization for every macOS CI build,
     # including Nightly and manual builds. Windows has a narrower policy.
+    # Personal fork: with no signing certificate configured, macOS builds are ad-hoc signed.
+    if platform == 'macOS' and os.environ.get('FS_ALLOW_UNSIGNED_MACOS') == 'true':
+        return False
     return platform == 'macOS' or channel in ('Release', 'Beta') or override
 
 
@@ -87,6 +90,9 @@ def build(args):
         if not required:
             for name in ('SIGNTOOL_PATH', 'CODESIGNING_DLIB_PATH', 'CODESIGNING_METADATA_PATH'):
                 env.pop(name, None)
+            if env['RUNNER_OS'] == 'macOS':
+                # viewer_manifest.py falls back to ad-hoc signing only without this variable.
+                env.pop('build_secrets_checkout', None)
         elif env['RUNNER_OS'] == 'Windows':
             if not all(env.get(name) for name in (
                     'SIGNTOOL_PATH', 'CODESIGNING_DLIB_PATH', 'CODESIGNING_METADATA_PATH')):
@@ -96,7 +102,8 @@ def build(args):
             if not secrets or not all((Path(secrets) / 'code-signing-osx' / name).is_file()
                                       for name in ('password.txt', 'notarize_creds.sh')):
                 raise ValueError('Required macOS signing configuration is incomplete')
-    subprocess.run(['autobuild', 'build', '-c', 'ReleaseFS', '-A' + os.environ.get('addrsize', '64'),
+    subprocess.run(['autobuild', 'build', '-c', env.get('FS_BUILD_CONFIG') or 'ReleaseFS',
+                    '-A' + os.environ.get('addrsize', '64'),
                     '--no-configure'], env=env, check=True)
 
 

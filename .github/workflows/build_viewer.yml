@@ -29,7 +29,13 @@ on:
     - cron: '30 04 * * *' # Run every day at 4:30am UTC
 env:
   AUTOBUILD_VARIABLES_FILE: ${{github.workspace}}/build-variables/variables
-  EXTRA_ARGS: -DUSE_FMODSTUDIO=ON -DUSE_KDU=ON --crashreporting --lto
+  # Personal fork: without the Firestorm team's private secrets, build the open configuration
+  # (no FMOD Studio, KDU or Havok), skip BugSplat, and ad-hoc sign macOS builds.
+  FS_PRIVATE_BUNDLES: ${{ secrets.RCLONE_CONFIG != '' }}
+  FS_BUILD_CONFIG: ${{ secrets.RCLONE_CONFIG != '' && 'ReleaseFS' || 'ReleaseFS_open' }}
+  FS_BUGSPLAT: ${{ secrets.BUGSPLAT_DEFAULT_DB != '' }}
+  FS_ALLOW_UNSIGNED_MACOS: ${{ secrets.FS_CERT == '' }}
+  EXTRA_ARGS: ${{ secrets.RCLONE_CONFIG != '' && '-DUSE_FMODSTUDIO=ON -DUSE_KDU=ON' || '' }} ${{ secrets.BUGSPLAT_DEFAULT_DB != '' && '--crashreporting' || '' }} --lto
   build_secrets_checkout: ${{github.workspace}}/signing
   XZ_DEFAULTS: -T0
   FS_RELEASE_TYPE: Unknown
@@ -211,12 +217,13 @@ jobs:
           echo "CC=gcc-14"  >> $GITHUB_ENV
           echo "CXX=g++-14" >> $GITHUB_ENV
       - name: Setup rclone and download the folder
+        if: env.FS_PRIVATE_BUNDLES == 'true'
         uses: beqjanus/setup-rclone@main
         with:
           rclone_config: ${{ secrets.RCLONE_CONFIG }}
 
       - name: Set OS/SL flags
-        run: echo "FS_GRID=-DOPENSIM:BOOL=$([ "${{ matrix.grid }}" == "os" ] && echo "ON" || echo "OFF") -DHAVOK_TPV:BOOL=$([ "${{ matrix.grid }}" == "sl" ] && echo "ON" || echo "OFF")" >> $GITHUB_ENV
+        run: echo "FS_GRID=-DOPENSIM:BOOL=$([ "${{ matrix.grid }}" == "os" ] && echo "ON" || echo "OFF") -DHAVOK_TPV:BOOL=$([ "${{ matrix.grid }}" == "sl" ] && [ "$FS_PRIVATE_BUNDLES" == "true" ] && echo "ON" || echo "OFF")" >> $GITHUB_ENV
         shell: bash
 
       - name: Set viewer channel
@@ -251,10 +258,11 @@ jobs:
         shell: bash
 
       - name: rclone the private 3p packages for this platform (both 64 & 32)
+        if: env.FS_PRIVATE_BUNDLES == 'true'
         run: 'rclone copy fs_bundles: --filter "- Alpha/*" --filter "+ *${{ env.fallback_platform }}*bz2" .'
         
       - name: rclone any extra private 3p packages for Alpha (allows library updates not in the main repo)
-        if: env.FS_RELEASE_TYPE == 'Alpha'
+        if: env.FS_RELEASE_TYPE == 'Alpha' && env.FS_PRIVATE_BUNDLES == 'true'
         run: 'rclone copy fs_bundles:Alpha --include "*${{ env.fallback_platform }}*bz2" .'
 
       - name: set VSVER for Windows builds
@@ -399,12 +407,12 @@ jobs:
           fi
         shell: bash
       - name: Clean up packages to give more space
-        run: rm *${{ env.fallback_platform }}*bz2
+        run: rm -f *${{ env.fallback_platform }}*bz2
         shell: bash
       - name: Configure
         id: configure
         run: |
-          autobuild configure -c ReleaseFS -A${addrsize} -- --package --chan ${{env.FS_RELEASE_CHAN}} ${{env.EXTRA_ARGS}} ${{env.FS_GRID}} -DLL_TESTS:BOOL=ON
+          autobuild configure -c ${FS_BUILD_CONFIG} -A${addrsize} -- --package --chan ${{env.FS_RELEASE_CHAN}} ${{env.EXTRA_ARGS}} ${{env.FS_GRID}} -DLL_TESTS:BOOL=ON
           echo "BUGSPLAT_DB=$BUGSPLAT_DB" >> $GITHUB_ENV
         shell: bash
       - name: Discard downloaded macOS dependency archives
@@ -542,6 +550,7 @@ jobs:
 
       - name: Post Bugsplat Symbols
         id: symbols
+        if: env.FS_BUGSPLAT == 'true'
         uses: beqjanus/symbol-upload@main
         with:
           clientId: ${{ 

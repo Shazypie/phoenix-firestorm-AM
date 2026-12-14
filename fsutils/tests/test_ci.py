@@ -401,6 +401,21 @@ class CISigning(Workspace):
                     ci.build(None)
                 run.assert_not_called()
 
+    def test_fork_without_certificate_builds_ad_hoc_signed_macos(self):
+        os.environ.update(FS_ALLOW_UNSIGNED_MACOS='true', FS_BUILD_CONFIG='ReleaseFS_open',
+                          RUNNER_OS='macOS', FS_RELEASE_TYPE='Release', CI_SIGNING_REQUIRED='false',
+                          build_secrets_checkout='signing', addrsize='64')
+        for channel in ci.CHANNELS:
+            self.assertFalse(ci.signing_required(channel, platform='macOS'))
+        self.assertTrue(ci.signing_required('Release'))
+        with patch.object(ci.subprocess, 'run') as run:
+            ci.build(None)
+        self.assertEqual(run.call_args.args[0],
+                         ['autobuild', 'build', '-c', 'ReleaseFS_open', '-A64', '--no-configure'])
+        env = run.call_args.kwargs['env']
+        self.assertEqual(env['CI_SIGNING_REQUIRED'], 'false')
+        self.assertNotIn('build_secrets_checkout', env)
+
     def test_required_ci_builds_preserve_signing_configuration(self):
         secrets = Path('signing/code-signing-osx')
         secrets.mkdir(parents=True)
