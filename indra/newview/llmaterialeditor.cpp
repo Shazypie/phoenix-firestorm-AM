@@ -2932,6 +2932,19 @@ void LLMaterialEditor::setFromGltfMetaData(const std::string& filename, const ti
     // used as part of the image/texture name - the theory is that will
     // allow content creators to track the material and the corresponding
     // textures
+    // <FS> Don't name a material "Back_Material (Back_Material)" when the material
+    // inside the file has the same name as the file itself.
+    std::string material_name_cmp = material_name;
+    std::string base_filename_cmp = base_filename;
+    LLStringUtil::trim(material_name_cmp);
+    LLStringUtil::trim(base_filename_cmp);
+    LLStringUtil::toLower(material_name_cmp);
+    LLStringUtil::toLower(base_filename_cmp);
+    if (material_name_cmp == base_filename_cmp)
+    {
+        material_name.clear();
+    }
+    // </FS>
     if (material_name.length())
     {
         mMaterialNameShort = base_filename;
