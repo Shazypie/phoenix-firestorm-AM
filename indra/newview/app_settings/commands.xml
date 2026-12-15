@@ -278,18 +278,6 @@
          is_running_parameters="FSRenderFriendsOnly"
          checkbox_control="FSRenderFriendsOnlyPersistsTP"
            />
-  <command name="inventory_duplicates"
-           available_in_toybox="true"
-           icon="Command_Inventory_Icon"
-           label_ref="Command_Inventory_Duplicates_Label"
-           tooltip_ref="Command_Inventory_Duplicates_Tooltip"
-           execute_function="Floater.Toggle"
-           execute_parameters="fs_inventory_duplicates"
-           is_enabled_function="RLV.EnableIfNot"
-           is_enabled_parameters="showinv"
-           is_running_function="Floater.IsOpen"
-           is_running_parameters="fs_inventory_duplicates"
-           />
   <command name="render_world_off"
            available_in_toybox="true"
            icon="Command_Render_World_Off_Icon"
