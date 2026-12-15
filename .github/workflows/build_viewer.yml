@@ -50,6 +50,7 @@ env:
   FS_BUILD_CONFIG: ${{ secrets.RCLONE_CONFIG != '' && 'ReleaseFS' || 'ReleaseFS_open' }}
   FS_BUGSPLAT: ${{ secrets.BUGSPLAT_DEFAULT_DB != '' }}
   FS_ALLOW_UNSIGNED_MACOS: ${{ secrets.FS_CERT == '' }}
+  FS_ALLOW_UNSIGNED_WINDOWS: ${{ secrets.AZURE_CLIENT_ID == '' }}
   EXTRA_ARGS: ${{ secrets.RCLONE_CONFIG != '' && '-DUSE_FMODSTUDIO=ON -DUSE_KDU=ON' || '' }} ${{ secrets.BUGSPLAT_DEFAULT_DB != '' && '--crashreporting' || '' }} --lto
   build_secrets_checkout: ${{github.workspace}}/signing
   XZ_DEFAULTS: -T0

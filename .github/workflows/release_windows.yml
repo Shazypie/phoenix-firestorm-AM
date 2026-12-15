@@ -11,4 +11,7 @@ jobs:
     uses: ./.github/workflows/build_viewer.yml
     with:
       release_platform: windows
+      # Personal builds: Second Life only, regular (non-AVX2) variant.
+      release_grid: sl
+      release_variant: regular
     secrets: inherit

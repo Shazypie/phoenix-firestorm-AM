@@ -77,6 +77,9 @@ def signing_required(channel, override=False, platform='Windows'):
     # Personal fork: with no signing certificate configured, macOS builds are ad-hoc signed.
     if platform == 'macOS' and os.environ.get('FS_ALLOW_UNSIGNED_MACOS') == 'true':
         return False
+    # Likewise, with no Azure signing account configured, Windows builds are unsigned.
+    if platform == 'Windows' and os.environ.get('FS_ALLOW_UNSIGNED_WINDOWS') == 'true':
+        return False
     return platform == 'macOS' or channel in ('Release', 'Beta') or override
 
 

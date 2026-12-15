@@ -442,6 +442,22 @@ class CISigning(Workspace):
         self.assertEqual(env['CI_SIGNING_REQUIRED'], 'false')
         self.assertNotIn('build_secrets_checkout', env)
 
+    def test_fork_without_azure_signing_builds_unsigned_windows(self):
+        os.environ.update(FS_ALLOW_UNSIGNED_WINDOWS='true', FS_BUILD_CONFIG='ReleaseFS_open',
+                          RUNNER_OS='Windows', FS_RELEASE_TYPE='Release', CI_SIGNING_REQUIRED='false',
+                          SIGNTOOL_PATH='signtool', addrsize='64')
+        for channel in ci.CHANNELS:
+            self.assertFalse(ci.signing_required(channel))
+            self.assertFalse(ci.signing_required(channel, override=True))
+        self.assertTrue(ci.signing_required('Release', platform='macOS'))
+        with patch.object(ci.subprocess, 'run') as run:
+            ci.build(None)
+        self.assertEqual(run.call_args.args[0],
+                         ['autobuild', 'build', '-c', 'ReleaseFS_open', '-A64', '--no-configure'])
+        env = run.call_args.kwargs['env']
+        self.assertEqual(env['CI_SIGNING_REQUIRED'], 'false')
+        self.assertNotIn('SIGNTOOL_PATH', env)
+
     def test_required_ci_builds_preserve_signing_configuration(self):
         secrets = Path('signing/code-signing-osx')
         secrets.mkdir(parents=True)
