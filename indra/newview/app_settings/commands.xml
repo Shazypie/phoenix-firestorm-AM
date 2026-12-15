@@ -278,6 +278,16 @@
          is_running_parameters="FSRenderFriendsOnly"
          checkbox_control="FSRenderFriendsOnlyPersistsTP"
            />
+  <command name="render_world_off"
+           available_in_toybox="true"
+           icon="Command_Render_World_Off_Icon"
+           label_ref="Command_Render_World_Off_Label"
+           tooltip_ref="Command_Render_World_Off_Tooltip"
+           execute_function="ToggleControl"
+           execute_parameters="FSDisableWorldRendering"
+           is_running_function="CheckControl"
+           is_running_parameters="FSDisableWorldRendering"
+           />
   <command name="derender_animated_objects"
            available_in_toybox="false"
            icon="derender_animated_objects"

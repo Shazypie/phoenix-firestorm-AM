@@ -481,6 +481,72 @@ static void update_tp_display(bool minimized)
 }
 
 // Paint the display!
+// <FS> World rendering toggle (FSDisableWorldRendering): draws a frame with only HUD
+// attachments and the 2D UI over black. It keeps the upkeep the minimized-window path
+// does, so textures still load and teleports still finish while the world is hidden.
+static void display_world_off(bool rebuild)
+{
+    if (rebuild)
+    {
+        stop_glerror();
+        gPipeline.rebuildPools();
+        stop_glerror();
+    }
+
+    // Let in-world effects such as beams expire instead of piling up.
+    LLHUDObject::renderAllForTimer();
+
+    {
+        LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("Update Images");
+        LLViewerTexture::updateClass();
+        gBumpImageList.updateImages(); // must be called before gTextureList version so that it's textures are thrown out first.
+        F32 max_image_decode_time = llclamp(0.050f * gFrameIntervalSeconds.value(), 0.002f, 0.005f);
+        gTextureList.updateImages(max_image_decode_time);
+        gGLTFMaterialList.flushMaterials();
+    }
+
+    // Draw straight into the window.
+    if (LLRenderTarget* bound = LLRenderTarget::getCurrentBoundTarget())
+    {
+        bound->flush();
+    }
+    gGL.setColorMask(true, true);
+    glClearColor(0.f, 0.f, 0.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClearColor(0.f, 0.f, 0.f, 0.f);
+
+    gViewerWindow->setup3DViewport();
+
+    glm::mat4 saved_view = get_current_modelview();
+    gGL.pushMatrix();
+    gGL.loadMatrix(gGLLastModelView);
+    set_current_modelview(glm::make_mat4(gGLLastModelView));
+
+    render_hud_attachments();
+
+    {
+        LLGLSDefault gls_default;
+        LLGLSUIDefault gls_ui;
+        gPipeline.disableLights();
+        if (gPipeline.hasRenderDebugFeatureMask(LLPipeline::RENDER_DEBUG_FEATURE_UI))
+        {
+            render_ui_2d();
+        }
+        gViewerWindow->setup2DRender();
+        gViewerWindow->updateDebugText();
+        gViewerWindow->drawDebugText();
+    }
+
+    set_current_modelview(saved_view);
+    gGL.popMatrix();
+
+    swap();
+    display_stats();
+    gShiftFrame = false;
+    stop_glerror();
+}
+// </FS>
+
 void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
 {
     LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("Render");
@@ -794,6 +860,16 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
         render_ui();
         swap();
     }
+
+    // <FS> World rendering toggle: skip the 3D world but keep HUDs and the 2D UI
+    static LLCachedControl<bool> fs_world_off(gSavedSettings, "FSDisableWorldRendering", false);
+    if (fs_world_off && !gDisconnected && !gSnapshot && !LLApp::isExiting())
+    {
+        LLAppViewer::instance()->pingMainloopTimeout("Display:WorldOff");
+        display_world_off(rebuild);
+        return;
+    }
+    // </FS>
 
     //////////////////////////
     //
