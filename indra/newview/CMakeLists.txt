@@ -136,6 +136,7 @@ set(viewer_SOURCE_FILES
     fsfloatergrouptitles.cpp
     fsgrouptitleregionmgr.cpp
     fsfloaterimport.cpp
+    fsfloaterinventoryduplicates.cpp
     fsfloaterinventoryfolderpicker.cpp
     fsaiassistant.cpp
     fsaiautosuggest.cpp
@@ -1019,6 +1020,7 @@ set(viewer_HEADER_FILES
     fsfloatergrouptitles.h
     fsgrouptitleregionmgr.h
     fsfloaterimport.h
+    fsfloaterinventoryduplicates.h
     fsfloaterinventoryfolderpicker.h
     fsaiassistant.h
     fsaiautosuggest.h

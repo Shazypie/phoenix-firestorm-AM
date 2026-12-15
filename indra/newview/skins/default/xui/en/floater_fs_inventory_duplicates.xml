@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater
+ name="fs_inventory_duplicates"
+ title="Find Inventory Duplicates"
+ min_width="560"
+ min_height="280"
+ width="760"
+ height="420"
+ save_rect="true"
+ can_resize="true"
+ can_minimize="true"
+ can_close="true">
+  <floater.string name="DateFormatString">
+    [year,datetime,local]-[mthnum,datetime,local]-[day,datetime,local] [hour,datetime,local]:[min,datetime,local]
+  </floater.string>
+  <floater.string name="folder_type">Folder</floater.string>
+  <floater.string name="inventory_not_ready">Your inventory is not loaded yet.</floater.string>
+  <floater.string name="status_none">No duplicates found.</floater.string>
+  <floater.string name="status_found">[GROUPS] sets of duplicates, [EXTRAS] extra copies.</floater.string>
+  <floater.string name="still_loading">Your inventory is still loading, so some may be missing: click Find again shortly.</floater.string>
+  <floater.string name="trashed">Moved [TRASHED] to the Trash.</floater.string>
+  <floater.string name="trashed_some_kept">Moved [TRASHED] to the Trash; [KEPT] could not be moved (worn or protected).</floater.string>
+  <text
+   follows="left|top"
+   height="20"
+   layout="topleft"
+   left="6"
+   top="8"
+   width="70"
+   name="match_label">
+    Match by:
+  </text>
+  <combo_box
+   follows="left|top"
+   height="22"
+   layout="topleft"
+   left_pad="2"
+   top="4"
+   width="190"
+   name="match_combo"
+   tool_tip="Same name: items of the same kind with the same name. Same contents: copies of the same asset, even if renamed (only items you can see inside).">
+    <combo_box.item label="Same name and type" name="name" value="name" />
+    <combo_box.item label="Same contents" name="contents" value="contents" />
+  </combo_box>
+  <check_box
+   follows="left|top"
+   height="20"
+   layout="topleft"
+   left_pad="12"
+   top="5"
+   width="200"
+   label="Only within the same folder"
+   name="same_folder_check"
+   tool_tip="Only count items as duplicates when they are in the same folder. Folders are always compared only with their neighbours." />
+  <button
+   follows="right|top"
+   height="22"
+   layout="topleft"
+   right="-6"
+   top="4"
+   width="90"
+   label="Find"
+   name="find_btn" />
+  <scroll_list
+   name="result_list"
+   left="6"
+   right="-6"
+   top="32"
+   bottom="-60"
+   follows="all"
+   column_padding="8"
+   draw_heading="true"
+   draw_stripes="true"
+   multi_select="true"
+   sort_column="group_sort">
+    <columns name="group" label="Set" width="40" sort_column="group_sort" />
+    <columns name="name" label="Name" dynamicwidth="true" />
+    <columns name="type" label="Type" width="90" />
+    <columns name="location" label="Folder" width="230" />
+    <columns name="created" label="Created" width="110" sort_column="group_sort" />
+    <columns name="group_sort" width="-1" />
+  </scroll_list>
+  <text
+   follows="left|right|bottom"
+   height="20"
+   layout="topleft"
+   left="6"
+   right="-6"
+   bottom="-34"
+   name="status_text"
+   use_ellipses="true" />
+  <button
+   follows="left|bottom"
+   height="24"
+   layout="topleft"
+   left="6"
+   bottom="-6"
+   width="150"
+   label="Select extra copies"
+   tool_tip="Select every copy except the oldest one in each set."
+   name="select_extras_btn" />
+  <button
+   follows="left|bottom"
+   height="24"
+   layout="topleft"
+   left_pad="8"
+   bottom="-6"
+   width="140"
+   label="Show in inventory"
+   tool_tip="Show the selected item in your inventory (or double-click it)."
+   name="show_btn" />
+  <button
+   follows="left|bottom"
+   height="24"
+   layout="topleft"
+   left_pad="8"
+   bottom="-6"
+   width="160"
+   label="Move selected to Trash"
+   tool_tip="Move the selected items and folders to the Trash. Worn items are skipped."
+   name="trash_btn" />
+</floater>

@@ -29,6 +29,16 @@
          parameter="fs_protectedfolders" />
     </menu_item_check>
     <menu_item_check
+     label="Find Duplicates..."
+     name="find_duplicates">
+        <menu_item_check.on_check
+         function="Floater.Visible"
+         parameter="fs_inventory_duplicates" />
+        <menu_item_check.on_click
+         function="Floater.Toggle"
+         parameter="fs_inventory_duplicates" />
+    </menu_item_check>
+    <menu_item_check
      label="Inventory settings..."
      name="inv_settings">
         <menu_item_check.on_check
