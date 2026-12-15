@@ -46,6 +46,10 @@ namespace FSBulkUpload
     // folder for its type when dest_folder is null) and uploads the file's text into it.
     void uploadTextFile(const std::string& filename, const std::string& item_name, const LLUUID& dest_folder);
 
+    // Asks for one or more .lsl files and uploads each as a script into dest_folder
+    // (or the Scripts folder when null). Scripts are free, so there is no cost prompt.
+    void pickScriptAndUpload(const LLUUID& dest_folder);
+
     // Asks for a folder on disk, then offers to upload every supported file in it,
     // recreating its subfolders inside dest_folder (or My Inventory when null).
     void pickFolderAndUpload(const LLUUID& dest_folder);

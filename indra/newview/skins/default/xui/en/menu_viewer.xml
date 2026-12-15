@@ -2557,6 +2557,14 @@
             <menu_item_call.on_enable
              function="File.EnableUploadMaterial" />
           </menu_item_call>
+            <menu_item_call
+             label="Script..."
+             layout="topleft"
+             name="Upload Script">
+                <menu_item_call.on_click
+                 function="File.UploadScript"
+                 parameter="" />
+            </menu_item_call>
 	   <menu_item_call
              label="Bulk..."
              layout="topleft"

@@ -1046,6 +1046,21 @@ class LLFileUploadBulk : public view_listener_t
     }
 };
 
+// <FS> Upload one or more .lsl files as scripts
+class FSFileUploadScript : public view_listener_t
+{
+    bool handleEvent(const LLSD& userdata)
+    {
+        if (gAgentCamera.cameraMouselook())
+        {
+            gAgentCamera.changeCameraToDefault();
+        }
+        FSBulkUpload::pickScriptAndUpload(LLUUID::null);
+        return true;
+    }
+};
+// </FS>
+
 // <FS> Upload a whole folder from disk
 class FSFileUploadFolder : public view_listener_t
 {
@@ -1704,6 +1719,7 @@ void init_menu_file()
     view_listener_t::addCommit(new LLFileUploadMaterial(), "File.UploadMaterial");
     view_listener_t::addCommit(new LLFileUploadBulk(), "File.UploadBulk");
     view_listener_t::addCommit(new FSFileUploadFolder(), "File.UploadFolder"); // <FS> Folder upload
+    view_listener_t::addCommit(new FSFileUploadScript(), "File.UploadScript"); // <FS> Script upload
     view_listener_t::addCommit(new LLFileCloseWindow(), "File.CloseWindow");
     view_listener_t::addCommit(new LLFileCloseAllWindows(), "File.CloseAllWindows");
     view_listener_t::addEnable(new LLFileEnableCloseWindow(), "File.EnableCloseWindow");

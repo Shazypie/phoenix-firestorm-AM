@@ -456,6 +456,14 @@
           function="File.EnableUploadMaterial" />
       </menu_item_call>
       <menu_item_call
+       label="Script..."
+       layout="topleft"
+       name="Upload Script">
+         <menu_item_call.on_click
+          function="Inventory.FileUploadLocation"
+          parameter="upload_script" />
+      </menu_item_call>
+      <menu_item_call
        label="Bulk..."
        layout="topleft"
        name="Bulk Upload">

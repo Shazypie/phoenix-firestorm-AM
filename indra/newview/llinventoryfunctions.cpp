@@ -4248,6 +4248,12 @@ void LLInventoryAction::fileUploadLocation(const LLUUID& dest_id, const std::str
         FSBulkUpload::pickFolderAndUpload(dest_id);
     }
     // </FS>
+    // <FS> Upload .lsl files as scripts into this folder
+    else if (action == "upload_script")
+    {
+        FSBulkUpload::pickScriptAndUpload(dest_id);
+    }
+    // </FS>
 }
 
 bool LLInventoryAction::isFileUploadLocation(const LLUUID& dest_id, const std::string& action)

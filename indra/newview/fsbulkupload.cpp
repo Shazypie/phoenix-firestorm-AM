@@ -359,6 +359,32 @@ void FSBulkUpload::uploadTextFile(const std::string& filename, const std::string
                           cb);
 }
 
+void FSBulkUpload::pickScriptAndUpload(const LLUUID& dest_folder)
+{
+    LLFilePickerReplyThread::startPicker(
+        [dest_folder](const std::vector<std::string>& filenames, LLFilePicker::ELoadFilter, LLFilePicker::ESaveFilter)
+        {
+            std::vector<std::string> scripts;
+            for (const std::string& filename : filenames)
+            {
+                if (lowercase_extension(gDirUtilp->getExtension(filename)) == "lsl")
+                {
+                    scripts.push_back(filename);
+                }
+                else
+                {
+                    // The script picker also offers Lua files, which can't be uploaded as LSL.
+                    notify_text_failure(gDirUtilp->getBaseFileName(filename), "only .lsl files can be uploaded as scripts");
+                }
+            }
+            if (!scripts.empty())
+            {
+                do_bulk_upload(scripts, false, dest_folder);
+            }
+        },
+        LLFilePicker::FFLOAD_SCRIPT, true);
+}
+
 void FSBulkUpload::pickFolderAndUpload(const LLUUID& dest_folder)
 {
     (new LLDirPickerThread(
