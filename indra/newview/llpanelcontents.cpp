@@ -66,6 +66,7 @@
 #include "llworld.h"
 #include "llfloaterperms.h"
 #include "llviewerassetupload.h"
+#include "fsbulkupload.h" // <FS> Upload scripts and notecards into the object
 // [RLVa:KB] - Checked: 2011-05-22 (RLVa-1.3.1a)
 #include "rlvhandler.h"
 #include "rlvlocks.h"
@@ -96,6 +97,12 @@ bool LLPanelContents::postBuild()
     childSetAction("button permissions",&LLPanelContents::onClickPermissions, this);
     childSetAction("btn_reset_scripts", &LLPanelContents::onClickResetScripts, this); // <FS> Script reset in edit floater
     childSetAction("button refresh",&LLPanelContents::onClickRefresh, this);
+    // <FS> Upload scripts and notecards into the object; not every skin has the button
+    if (LLButton* upload_btn = findChild<LLButton>("button upload"))
+    {
+        upload_btn->setClickedCallback([this](LLUICtrl*, const LLSD&) { onClickUploadFromComputer(); });
+    }
+    // </FS>
 
     mPublishButton = getChild<LLButton>("button publish");
     mPublishButton->setClickedCallback([this](LLUICtrl*, const LLSD&) { onClickPublish(); });
@@ -136,6 +143,12 @@ void LLPanelContents::getState(LLViewerObject *objectp )
         mPublishButton->setEnabled(false);
         mPublishButton->setToggleState(false);
         getChildView("btn_reset_scripts")->setEnabled(false); // <FS> Script reset in edit floater
+        // <FS> Upload scripts and notecards into the object
+        if (LLView* upload_btn = findChildView("button upload"))
+        {
+            upload_btn->setEnabled(false);
+        }
+        // </FS>
         return;
     }
 
@@ -211,6 +224,12 @@ void LLPanelContents::getState(LLViewerObject *objectp )
     // New Notecard button - requires the CreateTaskInventoryItem cap.
     bool has_create_cap = region && !region->getCapability("CreateTaskInventoryItem").empty();
     getChildView("button new notecard")->setEnabled(has_create_cap && new_button_enabled);
+    // <FS> Upload scripts and notecards into the object - uses the same cap
+    if (LLView* upload_btn = findChildView("button upload"))
+    {
+        upload_btn->setEnabled(has_create_cap && new_button_enabled);
+    }
+    // </FS>
 
     // Publish button - enabled only when WS server is configured, and a single editable root object is selected.
     mPublishButton->setEnabled(LLScriptEditorWSServer::isEnabled() && new_button_enabled);
@@ -445,6 +464,35 @@ void LLPanelContents::onNewNotecardCommit()
         "New Notecard",
         LLSD());
 }
+
+// <FS> Upload scripts and notecards into the object
+void LLPanelContents::onClickUploadFromComputer()
+{
+    const bool children_ok = true;
+    LLViewerObject* object = LLSelectMgr::getInstance()->getSelection()->getFirstRootObject(children_ok);
+    if (!object)
+    {
+        return;
+    }
+
+// [RLVa:KB] - Same restrictions as creating a new script [see LLPanelContents::onNewScriptFlyoutCommit()]
+    if (rlv_handler_t::isEnabled())
+    {
+        if (gRlvAttachmentLocks.isLockedAttachment(object->getRootEdit()))
+        {
+            return;
+        }
+        else if ( (gRlvHandler.hasBehaviour(RLV_BHVR_UNSIT)) || (gRlvHandler.hasBehaviour(RLV_BHVR_SITTP)) )
+        {
+            if ( (isAgentAvatarValid()) && (gAgentAvatarp->isSitting()) && (gAgentAvatarp->getRoot() == object->getRootEdit()) )
+                return;
+        }
+    }
+// [/RLVa:KB]
+
+    FSBulkUpload::pickAndUploadToObject(object->getID(), mLastLuaRegion);
+}
+// </FS>
 
 // static
 void LLPanelContents::onClickPermissions(void *userdata)

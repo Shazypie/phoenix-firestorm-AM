@@ -43,6 +43,7 @@
 #include "message.h"
 
 // newview includes
+#include "fsinventoryuuidreport.h" // <FS> UUID Fetch Report
 #include "llappearancemgr.h"
 #include "llappviewer.h"
 #include "llavataractions.h"
@@ -3602,6 +3603,22 @@ void LLInventoryAction::doToSelected(LLInventoryModel* model, LLFolderView* root
             return;
         }
     }
+
+    // <FS> UUID Fetch Report
+    if ("fs_uuid_report" == action)
+    {
+        uuid_vec_t ids;
+        for (LLFolderViewItem* folder_item : selected_items)
+        {
+            if (auto view_model = dynamic_cast<LLFolderViewModelItemInventory*>(folder_item->getViewModelItem()))
+            {
+                ids.push_back(view_model->getUUID());
+            }
+        }
+        FSInventoryUUIDReport::create(ids);
+        return;
+    }
+    // </FS>
 
     // Keep track of the marketplace folders that will need update of their status/name after the operation is performed
     buildMarketplaceFolders(root);

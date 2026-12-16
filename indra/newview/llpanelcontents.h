@@ -58,6 +58,7 @@ public:
     void            onNewNotecardCommit();
     static void     onClickPermissions(void*);
     void            onClickPublish();
+    void            onClickUploadFromComputer(); // <FS> Upload scripts and notecards into the object
     static void     onClickResetScripts(void*); // <FS> Script reset in edit floater
     static void     onClickRefresh(void*);
 
