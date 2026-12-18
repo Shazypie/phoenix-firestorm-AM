@@ -93,6 +93,9 @@ public:
         DND_COPY,       // Drop accepted would result in a "copy" operation
         DND_LINK        // Drop accepted would result in a "link" operation
     };
+    // <FS> Files dragged from the computer: data is this prefix, then one full path per line
+    static constexpr const char* DND_FILES_PREFIX = "fsfiles:\n";
+    // </FS>
     virtual DragNDropResult handleDragNDrop(LLWindow *window, LLCoordGL pos, MASK mask, DragNDropAction action, std::string data);
 
     virtual void handlePingWatchdog(LLWindow *window, const char * msg);

@@ -22,8 +22,15 @@
   <floater.string name="still_loading">Your inventory is still loading, so some may be missing: click Find again shortly.</floater.string>
   <floater.string name="dup_status_none">No duplicates found.</floater.string>
   <floater.string name="dup_status_found">[GROUPS] sets of duplicates, [EXTRAS] extra copies. The oldest copy of each set is listed first.</floater.string>
+  <floater.string name="dup_status_filtered">Showing [SHOWN_GROUPS] of [GROUPS] sets ([SHOWN_EXTRAS] of [EXTRAS] extra copies) that match the filters. The oldest copy of each set is listed first.</floater.string>
   <floater.string name="demo_status_none">No demos found.</floater.string>
   <floater.string name="demo_status_found">Found [COUNT] items and folders named "demo" or "demos".</floater.string>
+  <floater.string name="kw_status_prompt">Type a keyword and click Find.</floater.string>
+  <floater.string name="kw_status_none">Nothing named with "[KEYWORD]" found.</floater.string>
+  <floater.string name="kw_status_bad_regex">That is not a valid regular expression: [ERROR]</floater.string>
+  <floater.string name="kw_status_found">Found [COUNT] items and folders with "[KEYWORD]" in their name.</floater.string>
+  <floater.string name="list_status_filtered">Showing [SHOWN] of [COUNT] that match the type filter.</floater.string>
+  <floater.string name="bad_date">Dates must be written as YYYY-MM-DD, for example 2024-05-31: the date filter is ignored until then.</floater.string>
   <floater.string name="deleted">Deleted [DELETED].</floater.string>
   <floater.string name="deleted_some_skipped">Deleted [DELETED]; skipped [SKIPPED] (worn, protected or locked).</floater.string>
   <floater.string name="match_kept">Oldest copy</floater.string>
@@ -50,10 +57,10 @@
   <floater.string name="details_item_title">[NAME] ([TYPE]), [CONTENT]</floater.string>
   <floater.string name="details_folder_title">[NAME] (Folder), [CONTENT]</floater.string>
   <floater.string name="details_where">Location: [PATH]</floater.string>
-  <floater.string name="details_created">Created: [CREATED] by [CREATOR]</floater.string>
+  <floater.string name="details_created">Acquired: [CREATED]. Creator: [CREATOR]</floater.string>
   <floater.string name="details_perms">Your permissions: [PERMS]. Next owner: [NEXT]</floater.string>
   <floater.string name="details_desc">Description: [DESC]</floater.string>
-  <floater.string name="details_contents">Contains [ITEMS] items in [FOLDERS] folders. Oldest item inside created: [CREATED]</floater.string>
+  <floater.string name="details_contents">Contains [ITEMS] items in [FOLDERS] folders. Oldest item inside acquired: [CREATED]</floater.string>
   <floater.string name="details_oldest">This is the oldest copy in set [SET] of [COPIES]. "Select extra copies" keeps it.</floater.string>
   <floater.string name="details_compare">Compared with the oldest copy in set [SET], "[OLDEST_NAME]" in [OLDEST_PATH]: [MATCH].</floater.string>
   <floater.string name="details_differences">Differs in: [LIST].</floater.string>
@@ -121,6 +128,16 @@
        name="dup_identical_only_check"
        initial_value="true"
        tool_tip="When on, Select extra copies and Delete all extras only pick copies whose contents match the oldest copy exactly." />
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="776"
+       top="5"
+       width="150"
+       label="Exclude no-copy"
+       name="dup_exclude_nocopy_check"
+       tool_tip="Leave out items you cannot copy, so they are never listed or deleted as duplicates." />
       <button
        follows="right|top"
        height="22"
@@ -130,24 +147,136 @@
        width="90"
        label="Find"
        name="dup_find_btn" />
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="36"
+       width="40"
+       name="dup_type_label">
+        Show:
+      </text>
+      <combo_box
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="48"
+       top="32"
+       width="130"
+       name="dup_type_combo"
+       tool_tip="Only show entries of this type.">
+        <combo_box.item label="All Items" name="all" value="all" />
+        <combo_box.item label="Folders" name="folder" value="folder" />
+        <combo_box.item label="Animations" name="animation" value="animation" />
+        <combo_box.item label="Body Parts" name="bodypart" value="bodypart" />
+        <combo_box.item label="Calling Cards" name="callingcard" value="callingcard" />
+        <combo_box.item label="Clothing" name="clothing" value="clothing" />
+        <combo_box.item label="Gestures" name="gesture" value="gesture" />
+        <combo_box.item label="Landmarks" name="landmark" value="landmark" />
+        <combo_box.item label="Materials" name="material" value="material" />
+        <combo_box.item label="Notecards" name="notecard" value="notecard" />
+        <combo_box.item label="Objects" name="object" value="object" />
+        <combo_box.item label="Scripts" name="script" value="script" />
+        <combo_box.item label="Sounds" name="sound" value="sound" />
+        <combo_box.item label="Textures" name="texture" value="texture" />
+        <combo_box.item label="Snapshots" name="snapshot" value="snapshot" />
+        <combo_box.item label="Settings" name="settings" value="settings" />
+      </combo_box>
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="190"
+       top="36"
+       width="58"
+       name="dup_keyword_label">
+        Keyword:
+      </text>
+      <line_editor
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="250"
+       top="32"
+       width="180"
+       max_length_chars="100"
+       label="Name contains..."
+       commit_on_focus_lost="false"
+       name="dup_keyword"
+       tool_tip="Only show sets with an entry whose name contains this text. Leave empty to show all." />
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="442"
+       top="36"
+       width="96"
+       name="dup_date_label">
+        Acquired from:
+      </text>
+      <line_editor
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="540"
+       top="32"
+       width="90"
+       max_length_chars="10"
+       label="YYYY-MM-DD"
+       commit_on_focus_lost="false"
+       name="dup_date_from"
+       tool_tip="Only show entries acquired on or after this date (YYYY-MM-DD). Leave empty for no start date." />
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="636"
+       top="36"
+       width="20"
+       name="dup_date_to_label">
+        to
+      </text>
+      <line_editor
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="658"
+       top="32"
+       width="90"
+       max_length_chars="10"
+       label="YYYY-MM-DD"
+       commit_on_focus_lost="false"
+       name="dup_date_to"
+       tool_tip="Only show entries acquired on or before this date (YYYY-MM-DD). Leave empty for no end date." />
+      <button
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="760"
+       top="32"
+       width="100"
+       label="Clear filters"
+       name="dup_clear_filters_btn" />
       <scroll_list
        name="dup_list"
        layout="topleft"
        left="6"
-       top="32"
+       top="60"
        width="1080"
-       height="326"
+       height="298"
        follows="all"
        column_padding="6"
        draw_heading="true"
        draw_stripes="true"
        multi_select="true"
-       sort_column="sort">
+       sort_column="sort"
+       tool_tip="Drag a column header (other than Set, Name and Type) onto another one to move it.">
         <columns name="group" label="Set" width="36" sort_column="sort" />
         <columns name="name" label="Name" dynamicwidth="true" />
         <columns name="type" label="Type" width="76" />
         <columns name="location" label="Folder" width="190" />
-        <columns name="created" label="Created" width="110" />
+        <columns name="acquired" label="Acquired" width="110" />
         <columns name="creator" label="Creator" width="130" />
         <columns name="perms" label="Perms" width="50" tool_tip="Your permissions: C copy, M modify, T transfer" />
         <columns name="contents" label="Contents" width="110" />
@@ -161,6 +290,7 @@
        top="364"
        width="1080"
        height="96"
+       max_length="4096"
        word_wrap="true"
        name="dup_details" />
       <text
@@ -180,7 +310,7 @@
        top="490"
        width="140"
        label="Select extra copies"
-       tool_tip="Select every copy except the oldest one in each set."
+       tool_tip="Select every shown copy except the oldest one in each set."
        name="dup_select_extras_btn" />
       <button
        follows="left|bottom"
@@ -191,6 +321,15 @@
        width="90"
        label="Select all"
        name="dup_select_all_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="90"
+       label="Select none"
+       name="dup_select_none_btn" />
       <button
        follows="left|bottom"
        height="24"
@@ -219,7 +358,7 @@
        top="490"
        width="154"
        label="Delete all extras..."
-       tool_tip="Select every extra copy (keeping the oldest of each set) and permanently delete them, after one confirmation. There is no undo."
+       tool_tip="Select every shown extra copy (keeping the oldest of each set) and permanently delete them, after one confirmation. There is no undo."
        name="dup_delete_extras_btn" />
     </panel>
     <panel
@@ -237,10 +376,47 @@
        layout="topleft"
        left="6"
        top="8"
-       width="800"
-       name="demo_help">
+       width="640"
+       name="demo_help"
+       use_ellipses="true">
         Items and folders with the word "demo" or "demos" in their name (not inside other words such as "demon").
       </text>
+      <text
+       follows="right|top"
+       height="20"
+       layout="topleft"
+       left="800"
+       top="8"
+       width="40"
+       name="demo_type_label">
+        Show:
+      </text>
+      <combo_box
+       follows="right|top"
+       height="22"
+       layout="topleft"
+       left="842"
+       top="4"
+       width="140"
+       name="demo_type_combo"
+       tool_tip="Only show entries of this type.">
+        <combo_box.item label="All Items" name="all" value="all" />
+        <combo_box.item label="Folders" name="folder" value="folder" />
+        <combo_box.item label="Animations" name="animation" value="animation" />
+        <combo_box.item label="Body Parts" name="bodypart" value="bodypart" />
+        <combo_box.item label="Calling Cards" name="callingcard" value="callingcard" />
+        <combo_box.item label="Clothing" name="clothing" value="clothing" />
+        <combo_box.item label="Gestures" name="gesture" value="gesture" />
+        <combo_box.item label="Landmarks" name="landmark" value="landmark" />
+        <combo_box.item label="Materials" name="material" value="material" />
+        <combo_box.item label="Notecards" name="notecard" value="notecard" />
+        <combo_box.item label="Objects" name="object" value="object" />
+        <combo_box.item label="Scripts" name="script" value="script" />
+        <combo_box.item label="Sounds" name="sound" value="sound" />
+        <combo_box.item label="Textures" name="texture" value="texture" />
+        <combo_box.item label="Snapshots" name="snapshot" value="snapshot" />
+        <combo_box.item label="Settings" name="settings" value="settings" />
+      </combo_box>
       <button
        follows="right|top"
        height="22"
@@ -266,7 +442,7 @@
         <columns name="name" label="Name" dynamicwidth="true" />
         <columns name="type" label="Type" width="80" />
         <columns name="location" label="Folder" width="260" />
-        <columns name="created" label="Created" width="110" />
+        <columns name="acquired" label="Acquired" width="110" />
         <columns name="creator" label="Creator" width="140" />
         <columns name="perms" label="Perms" width="50" tool_tip="Your permissions: C copy, M modify, T transfer" />
         <columns name="contents" label="Contents" width="120" />
@@ -296,6 +472,15 @@
        layout="topleft"
        left_pad="6"
        top="490"
+       width="90"
+       label="Select none"
+       name="demo_select_none_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
        width="130"
        label="Show in inventory"
        tool_tip="Show the selected entry in your inventory (or double-click it)."
@@ -318,8 +503,174 @@
        top="490"
        width="154"
        label="Delete all..."
-       tool_tip="Permanently delete every demo found, after one confirmation. There is no undo."
+       tool_tip="Permanently delete every demo shown, after one confirmation. There is no undo."
        name="demo_delete_all_btn" />
+    </panel>
+    <panel
+     follows="all"
+     layout="topleft"
+     left="0"
+     top="0"
+     width="1092"
+     height="530"
+     label="Find by Keyword"
+     name="keyword_panel">
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="8"
+       width="60"
+       name="kw_label">
+        Keyword:
+      </text>
+      <line_editor
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="68"
+       top="4"
+       width="300"
+       max_length_chars="100"
+       label="Part of a name, in any case"
+       commit_on_focus_lost="false"
+       name="kw_input"
+       tool_tip="Finds items and folders whose name contains this text, in any case. Press Enter or click Find." />
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="378"
+       top="5"
+       width="80"
+       label="Regex"
+       name="kw_regex_check"
+       tool_tip="Treat the keyword as a regular expression (Perl syntax, any case), for example ^demo|\bdemo\b. A name matches if the expression matches any part of it." />
+      <text
+       follows="right|top"
+       height="20"
+       layout="topleft"
+       left="800"
+       top="8"
+       width="40"
+       name="kw_type_label">
+        Show:
+      </text>
+      <combo_box
+       follows="right|top"
+       height="22"
+       layout="topleft"
+       left="842"
+       top="4"
+       width="140"
+       name="kw_type_combo"
+       tool_tip="Only show entries of this type.">
+        <combo_box.item label="All Items" name="all" value="all" />
+        <combo_box.item label="Folders" name="folder" value="folder" />
+        <combo_box.item label="Animations" name="animation" value="animation" />
+        <combo_box.item label="Body Parts" name="bodypart" value="bodypart" />
+        <combo_box.item label="Calling Cards" name="callingcard" value="callingcard" />
+        <combo_box.item label="Clothing" name="clothing" value="clothing" />
+        <combo_box.item label="Gestures" name="gesture" value="gesture" />
+        <combo_box.item label="Landmarks" name="landmark" value="landmark" />
+        <combo_box.item label="Materials" name="material" value="material" />
+        <combo_box.item label="Notecards" name="notecard" value="notecard" />
+        <combo_box.item label="Objects" name="object" value="object" />
+        <combo_box.item label="Scripts" name="script" value="script" />
+        <combo_box.item label="Sounds" name="sound" value="sound" />
+        <combo_box.item label="Textures" name="texture" value="texture" />
+        <combo_box.item label="Snapshots" name="snapshot" value="snapshot" />
+        <combo_box.item label="Settings" name="settings" value="settings" />
+      </combo_box>
+      <button
+       follows="right|top"
+       height="22"
+       layout="topleft"
+       left="996"
+       top="4"
+       width="90"
+       label="Find"
+       name="kw_find_btn" />
+      <scroll_list
+       name="kw_list"
+       layout="topleft"
+       left="6"
+       top="32"
+       width="1080"
+       height="428"
+       follows="all"
+       column_padding="6"
+       draw_heading="true"
+       draw_stripes="true"
+       multi_select="true"
+       sort_column="name">
+        <columns name="name" label="Name" dynamicwidth="true" />
+        <columns name="type" label="Type" width="80" />
+        <columns name="location" label="Folder" width="260" />
+        <columns name="acquired" label="Acquired" width="110" />
+        <columns name="creator" label="Creator" width="140" />
+        <columns name="perms" label="Perms" width="50" tool_tip="Your permissions: C copy, M modify, T transfer" />
+        <columns name="contents" label="Contents" width="120" />
+        <columns name="sort" width="-1" />
+      </scroll_list>
+      <text
+       follows="left|right|bottom"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="466"
+       width="1080"
+       name="kw_status"
+       use_ellipses="true" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left="6"
+       top="490"
+       width="90"
+       label="Select all"
+       name="kw_select_all_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="90"
+       label="Select none"
+       name="kw_select_none_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="130"
+       label="Show in inventory"
+       tool_tip="Show the selected entry in your inventory (or double-click it)."
+       name="kw_show_btn" />
+      <button
+       follows="right|bottom"
+       height="24"
+       layout="topleft"
+       left="786"
+       top="490"
+       width="140"
+       label="Delete selected..."
+       tool_tip="Permanently delete the selected entries, after one confirmation. There is no undo."
+       name="kw_delete_btn" />
+      <button
+       follows="right|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="154"
+       label="Delete all..."
+       tool_tip="Permanently delete every entry shown, after one confirmation. There is no undo."
+       name="kw_delete_all_btn" />
     </panel>
   </tab_container>
 </floater>

@@ -28,6 +28,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "fscommon.h"
+#include "fsavatarmutelist.h"
 #include "fsfloaterim.h"
 #include "fsradar.h"
 #include "llagent.h"
@@ -387,6 +388,8 @@ bool FSCommon::checkIsActionEnabled(const LLUUID& av_id, EFSRegistrarFunctionAct
             return (!isSelf && FSRadar::getInstance()->getEntry(av_id) != nullptr);
         case EFSRegistrarFunctionActionType::FS_RGSTR_CHK_AVATAR_BLOCKED:
             return (!isSelf && LLMuteList::getInstance()->isMuted(av_id));
+        case EFSRegistrarFunctionActionType::FS_RGSTR_CHK_AVATAR_QUIET_MUTED:
+            return FSAvatarMuteList::isMutedAgent(av_id);
         case EFSRegistrarFunctionActionType::FS_RGSTR_CHK_IS_SELF:
             return isSelf;
         case EFSRegistrarFunctionActionType::FS_RGSTR_CHK_IS_NOT_SELF:

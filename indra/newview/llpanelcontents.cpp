@@ -465,14 +465,43 @@ void LLPanelContents::onNewNotecardCommit()
         LLSD());
 }
 
-// <FS> Upload scripts and notecards into the object
+// <FS> Upload files from this computer into the object
 void LLPanelContents::onClickUploadFromComputer()
+{
+    if (LLViewerObject* object = getUploadTargetObject())
+    {
+        FSBulkUpload::pickAndUploadToObject(object->getID(), mLastLuaRegion);
+    }
+}
+
+bool LLPanelContents::handleFilesDropped(const std::vector<std::string>& files, bool drop)
+{
+    LLView* upload_btn = findChildView("button upload");
+    if (!upload_btn || !upload_btn->getEnabled() || files.empty())
+    {
+        return false; // nothing selected, or not allowed to add contents
+    }
+    if (std::none_of(files.begin(), files.end(), [](const std::string& f) { return FSBulkUpload::isObjectUploadFile(f); }))
+    {
+        return false;
+    }
+    if (drop)
+    {
+        if (LLViewerObject* object = getUploadTargetObject())
+        {
+            FSBulkUpload::uploadFilesToObject(object->getID(), files, mLastLuaRegion);
+        }
+    }
+    return true;
+}
+
+LLViewerObject* LLPanelContents::getUploadTargetObject()
 {
     const bool children_ok = true;
     LLViewerObject* object = LLSelectMgr::getInstance()->getSelection()->getFirstRootObject(children_ok);
     if (!object)
     {
-        return;
+        return nullptr;
     }
 
 // [RLVa:KB] - Same restrictions as creating a new script [see LLPanelContents::onNewScriptFlyoutCommit()]
@@ -480,17 +509,17 @@ void LLPanelContents::onClickUploadFromComputer()
     {
         if (gRlvAttachmentLocks.isLockedAttachment(object->getRootEdit()))
         {
-            return;
+            return nullptr;
         }
         else if ( (gRlvHandler.hasBehaviour(RLV_BHVR_UNSIT)) || (gRlvHandler.hasBehaviour(RLV_BHVR_SITTP)) )
         {
             if ( (isAgentAvatarValid()) && (gAgentAvatarp->isSitting()) && (gAgentAvatarp->getRoot() == object->getRootEdit()) )
-                return;
+                return nullptr;
         }
     }
 // [/RLVa:KB]
 
-    FSBulkUpload::pickAndUploadToObject(object->getID(), mLastLuaRegion);
+    return object;
 }
 // </FS>
 

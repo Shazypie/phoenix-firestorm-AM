@@ -3395,7 +3395,7 @@ Low ↔ Lwst
              top="45"
              left="10"
              name="button upload"
-             tool_tip="Upload scripts (.lsl, .lua, .luau) and notecards (.txt, .md) from this computer straight into the contents of the selected object"
+             tool_tip="Upload scripts, notecards, textures, sounds, .anim animations and glTF materials from this computer into the contents of the selected object. You can also drag files from your computer onto this tab. Textures, sounds, animations and materials cost the usual upload fee."
              width="275" />
             <!-- </FS> -->
             <filter_editor

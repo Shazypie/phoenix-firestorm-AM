@@ -51,6 +51,10 @@ public:
 
     /*virtual*/ void draw();
     /*virtual*/ bool handleDoubleClick(S32 x, S32 y, MASK mask);
+    // <FS> Drag a header onto another one to move its column
+    bool handleMouseDown(S32 x, S32 y, MASK mask) override;
+    bool handleMouseUp(S32 x, S32 y, MASK mask) override;
+    // </FS>
 
     /*virtual*/ LLView* findSnapEdge(S32& new_edge_val, const LLCoordGL& mouse_dir, ESnapEdge snap_edge, ESnapType snap_type, S32 threshold, S32 padding);
     /*virtual*/ void handleReshape(const LLRect& new_rect, bool by_user = false);
@@ -67,6 +71,7 @@ private:
     LLScrollListColumn* mColumn;
     LLResizeBar*        mResizeBar;
     bool                mHasResizableElement;
+    S32                 mDragStartX = 0; // <FS/> where a possible header drag began
 };
 
 /*

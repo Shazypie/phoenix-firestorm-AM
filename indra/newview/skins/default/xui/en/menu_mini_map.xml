@@ -202,6 +202,18 @@
 			<menu_item_check.on_enable
 				function="Minimap.CanBlock"/>
 		</menu_item_check>
+		<!-- <FS> Quiet mute -->
+		<menu_item_check
+			label="Mute"
+			name="quiet_mute">
+			<menu_item_check.on_click
+				function="Minimap.QuietMute"/>
+			<menu_item_check.on_check
+				function="Minimap.IsQuietMuted"/>
+			<menu_item_check.on_enable
+				function="Minimap.CanQuietMute"/>
+		</menu_item_check>
+		<!-- </FS> -->
 		<menu_item_call
 			label="Report"
 			name="report">

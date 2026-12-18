@@ -2802,6 +2802,10 @@ name="Command_360_Capture_Label">360° Snapshot</string>
   <string name="Command_RFO_Label">Show Friends Only</string>
   <string name="Command_Render_World_Off_Label">World Off</string>
   <string name="Command_DAO_Label">Derender Animesh</string>
+  <!-- <FS> Make Over Studio -->
+  <string name="Command_MyBody_Label">My Body</string>
+  <string name="Command_OutfitBase_Label">Outfit Base</string>
+  <!-- </FS> -->
   <string name="Command_Beacons_Label">Beacons</string>
   <string name="Command_Poser_Label">Poser</string>
   <string name="Command_Poser_Tooltip">Pose your avatar and animated objects</string>
@@ -2878,6 +2882,10 @@ name="Command_360_Capture_Label">360° Snapshot</string>
   <string name="Command_Wearable_Favorites_Tooltip">Open the list of favorite wearables</string>
   <string name="Command_RFO_Tooltip">Show only your friends in the viewer, all other avatars will be removed. Once enabled a TP is required to restore visibility of others.</string>
   <string name="Command_Render_World_Off_Tooltip">Stop drawing the 3D world to save GPU and power. Chat, inventory and everything else keep working. Click again to turn it back on.</string>
+  <!-- <FS> Make Over Studio -->
+  <string name="Command_MyBody_Tooltip">Replace your outfit with the Make Over Studio preset set as MY BODY. Reset in the Appearance window puts back what you wore before.</string>
+  <string name="Command_OutfitBase_Tooltip">Replace your outfit with the Make Over Studio preset set as OUTFIT BASE. Reset in the Appearance window puts back what you wore before.</string>
+  <!-- </FS> -->
   <string name="Command_DAO_Tooltip">Derender Animated Objects (aka Animesh) - Temporarily derenders all currently visible Animesh (attached and free roaming). Derendered animesh will reappear after a TP</string>
   <string name="Command_Beacons_Tooltip">Show beacons</string>
   <string name="Command_Omnifilter_Tooltip">Edit the Omnifilter rules</string>
@@ -3224,6 +3232,19 @@ Your current position: [AVATAR_POS]
   <string name="QP_WL_None">None</string>
 
   <string name="GroupChatMuteNotice">Muting group chat from [NAME].</string>
+  <!-- <FS> Quiet mute -->
+  <string name="FSQuietMuteOn">Muted [NAME]: their IMs, calls, teleport offers, teleport requests and conference invites will be silently ignored.</string>
+  <string name="FSQuietMuteOff">Unmuted [NAME].</string>
+  <string name="FSMakeoverRoleMyBody">MY BODY</string>
+  <string name="FSMakeoverRoleOutfitBase">OUTFIT BASE</string>
+  <string name="FSMakeoverNoRole">No preset is set as [ROLE] yet. Choose one in Appearance, Make Over Studio tab.</string>
+  <string name="FSMakeoverApplying">Make Over Studio: wearing "[NAME]". Reset puts back the outfit you wore before.</string>
+  <string name="FSMakeoverResetting">Make Over Studio: putting back the outfit you wore before the last swap.</string>
+  <string name="FSMakeoverNothingToReset">Make Over Studio: there is no earlier outfit to go back to yet.</string>
+  <string name="FSMakeoverBusy">Make Over Studio: an outfit change is already under way or the outfit is locked. Try again in a moment.</string>
+  <string name="FSMakeoverPresetMissing">Make Over Studio: that preset no longer exists.</string>
+  <string name="FSMakeoverFolderFailed">Make Over Studio: the "Make Over Studio" inventory folder could not be created.</string>
+  <!-- </FS> -->
   <string name="IgnoredAdHocSession">You've been invited to a conference (ad-hoc) chat by [AVATAR_NAME], but viewer automatically ignored it because of your settings.</string>
   
   <!-- <FS:Ansariel> Radar notifications -->

@@ -44,6 +44,7 @@
 #include "lltabcontainer.h"
 #include "llviewercontrol.h"
 #include "llviewerfoldertype.h"
+#include "fsmakeoverstudio.h" // <FS/> Make Over Studio
 
 static const std::string OUTFITS_TAB_NAME = "outfitslist_tab";
 static const std::string OUTFIT_GALLERY_TAB_NAME = "outfit_gallery_tab";
@@ -53,6 +54,25 @@ static const std::string SAVE_AS_BTN("save_as_btn");
 static const std::string SAVE_BTN("save_btn");
 
 static LLPanelInjector<LLPanelOutfitsInventory> t_inventory("panel_outfits_inventory");
+
+// <FS> Make Over Studio quick buttons; a skin may leave them out
+static void update_makeover_buttons(LLPanel* panel)
+{
+    FSMakeoverStudio& studio = FSMakeoverStudio::instance();
+    if (LLButton* btn = panel->findChild<LLButton>("makeover_my_body_btn"))
+    {
+        btn->setEnabled(studio.hasRole(FSMakeoverStudio::ROLE_MY_BODY));
+    }
+    if (LLButton* btn = panel->findChild<LLButton>("makeover_outfit_base_btn"))
+    {
+        btn->setEnabled(studio.hasRole(FSMakeoverStudio::ROLE_OUTFIT_BASE));
+    }
+    if (LLButton* btn = panel->findChild<LLButton>("makeover_reset_btn"))
+    {
+        btn->setEnabled(studio.canReset());
+    }
+}
+// </FS>
 
 LLPanelOutfitsInventory::LLPanelOutfitsInventory()
     : mMyOutfitsPanel(nullptr)
@@ -118,6 +138,22 @@ bool LLPanelOutfitsInventory::postBuild()
 
     // <FS:Ansariel> FIRE-17626: Attachment count in appearance floater
     mTempAttachmentUpdateTimer.start();
+
+    // <FS> Make Over Studio quick buttons
+    if (LLButton* btn = findChild<LLButton>("makeover_my_body_btn"))
+    {
+        btn->setCommitCallback([](LLUICtrl*, const LLSD&) { FSMakeoverStudio::instance().applyRole(FSMakeoverStudio::ROLE_MY_BODY); });
+    }
+    if (LLButton* btn = findChild<LLButton>("makeover_outfit_base_btn"))
+    {
+        btn->setCommitCallback([](LLUICtrl*, const LLSD&) { FSMakeoverStudio::instance().applyRole(FSMakeoverStudio::ROLE_OUTFIT_BASE); });
+    }
+    if (LLButton* btn = findChild<LLButton>("makeover_reset_btn"))
+    {
+        btn->setCommitCallback([](LLUICtrl*, const LLSD&) { FSMakeoverStudio::instance().resetOutfit(); });
+    }
+    update_makeover_buttons(this);
+    // </FS>
 
     return true;
 }
@@ -273,6 +309,7 @@ void LLPanelOutfitsInventory::draw()
             mCurrentTempAttachmentCount = tempAttachmentCount;
             onCOFChanged();
         }
+        update_makeover_buttons(this); // <FS/> Make Over Studio
     }
 
     LLPanel::draw();
