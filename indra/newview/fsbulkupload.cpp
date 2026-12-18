@@ -31,19 +31,27 @@
 
 #include "fsyspath.h"
 #include "llagent.h"
+#include "llcoros.h"
 #include "lldir.h"
 #include "lldirpicker.h"
+#include "lleventcoro.h"
+#include "llevents.h"
 #include "llfile.h"
 #include "llfloaterperms.h"
 #include "llinventorymodel.h"
 #include "llnotecard.h"
 #include "llnotificationsutil.h"
+#include "llpermissions.h"
 #include "llsdutil.h"
+#include "llselectmgr.h"
+#include "lltimer.h"
 #include "llviewerassetupload.h"
 #include "llviewerassettype.h"
 #include "llviewercontrol.h"
 #include "llviewerinventory.h"
 #include "llviewermenufile.h"
+#include "llviewerobject.h"
+#include "llviewerobjectlist.h"
 #include "llviewerregion.h"
 
 #include <algorithm>
@@ -118,25 +126,37 @@ namespace
         return true;
     }
 
+    typedef std::function<void(const LLUUID& item_id)> saved_callback_t;
+
     void upload_text_into_item(const LLUUID& item_id, LLAssetType::EType asset_type,
-                               const std::string& text, const std::string& name)
+                               const std::string& text, const std::string& name,
+                               saved_callback_t on_saved = nullptr)
     {
+        auto fail = [name, on_saved](const std::string& reason)
+        {
+            notify_text_failure(name, reason);
+            if (on_saved)
+            {
+                on_saved(LLUUID::null);
+            }
+        };
+
         if (item_id.isNull())
         {
-            notify_text_failure(name, "the inventory item could not be created");
+            fail("the inventory item could not be created");
             return;
         }
 
         LLViewerRegion* region = gAgent.getRegion();
         if (!region)
         {
-            notify_text_failure(name, "you are not connected to a region");
+            fail("you are not connected to a region");
             return;
         }
 
-        auto failed = [name](LLUUID, LLUUID, LLSD, std::string reason)
+        auto failed = [fail](LLUUID, LLUUID, LLSD, std::string reason)
         {
-            notify_text_failure(name, reason);
+            fail(reason);
             return false;
         };
 
@@ -172,12 +192,19 @@ namespace
             std::ostringstream buffer;
             notecard.exportStream(buffer);
             upload_info = std::make_shared<LLBufferedAssetUploadInfo>(item_id, LLAssetType::AT_NOTECARD, buffer.str(),
-                [](LLUUID, LLUUID, LLUUID, LLSD) {}, failed);
+                [on_saved](LLUUID saved_item_id, LLUUID, LLUUID, LLSD)
+                {
+                    if (on_saved)
+                    {
+                        on_saved(saved_item_id);
+                    }
+                },
+                failed);
         }
 
         if (url.empty())
         {
-            notify_text_failure(name, "this region does not accept the upload");
+            fail("this region does not accept the upload");
             return;
         }
         LLViewerAssetUpload::EnqueueInventoryUpload(url, upload_info);
@@ -433,4 +460,357 @@ void FSBulkUpload::uploadFolder(const std::string& source_root, const std::vecto
     }
     const LLUUID parent_id = dest_folder.notNull() ? dest_folder : gInventory.getRootFolderID();
     create_folder_and_upload(state, std::string(), parent_id, root_name);
+}
+
+void FSBulkUpload::createNotecardFromText(const std::string& name, const std::string& text, const LLUUID& dest_folder,
+                                          std::function<void(const LLUUID& item_id)> on_saved)
+{
+    const LLUUID parent_id = dest_folder.notNull() ? dest_folder
+        : gInventory.findCategoryUUIDForType(LLFolderType::FT_NOTECARD);
+    std::string desc;
+    LLViewerAssetType::generateDescriptionFor(LLAssetType::AT_NOTECARD, desc);
+
+    LLPointer<LLInventoryCallback> cb = new LLBoostFuncInventoryCallback(
+        [text, name, on_saved](const LLUUID& item_id)
+        {
+            upload_text_into_item(item_id, LLAssetType::AT_NOTECARD, text, name, on_saved);
+        });
+
+    create_inventory_item(gAgent.getID(), gAgent.getSessionID(), parent_id, LLTransactionID::tnull,
+                          name, desc, LLAssetType::AT_NOTECARD, LLInventoryType::IT_NOTECARD, NO_INV_SUBTYPE,
+                          LLFloaterPerms::getNextOwnerPerms("Notecards"), cb);
+}
+
+namespace
+{
+    struct ObjectUploadFile
+    {
+        std::string         path;
+        std::string         name;
+        LLAssetType::EType  asset_type = LLAssetType::AT_NOTECARD;
+        bool                lua = false;
+    };
+
+    constexpr F32 OBJECT_ITEM_CREATE_TIMEOUT = 30.f;  // seconds for the server to create the item
+    constexpr F32 OBJECT_ITEM_FIND_TIMEOUT = 15.f;    // seconds for it to show up in the object's contents
+    constexpr F32 OBJECT_UPLOAD_TIMEOUT = 90.f;       // seconds for the text to be saved (and compiled)
+
+    std::set<LLUUID> task_item_ids(LLViewerObject* object)
+    {
+        std::set<LLUUID> ids;
+        LLInventoryObject::object_list_t contents;
+        object->getInventoryContents(contents);
+        for (const LLPointer<LLInventoryObject>& obj : contents)
+        {
+            if (obj)
+            {
+                ids.insert(obj->getUUID());
+            }
+        }
+        return ids;
+    }
+
+    // Used when the server's answer does not name the new item: looks for an item of the
+    // right type that was not in the object before, preferring one with the expected name.
+    LLUUID wait_for_new_task_item(const LLUUID& object_id, const std::set<LLUUID>& before,
+                                  LLAssetType::EType asset_type, const std::string& name)
+    {
+        LLTimer timer;
+        while (timer.getElapsedTimeF32() < OBJECT_ITEM_FIND_TIMEOUT)
+        {
+            LLViewerObject* object = gObjectList.findObject(object_id);
+            if (!object)
+            {
+                return LLUUID::null;
+            }
+            if (!object->isInventoryPending())
+            {
+                LLUUID fallback;
+                LLInventoryObject::object_list_t contents;
+                object->getInventoryContents(contents);
+                for (const LLPointer<LLInventoryObject>& obj : contents)
+                {
+                    const LLInventoryItem* item = dynamic_cast<const LLInventoryItem*>(obj.get());
+                    if (!item || item->getType() != asset_type || before.count(item->getUUID()))
+                    {
+                        continue;
+                    }
+                    if (item->getName() == name)
+                    {
+                        return item->getUUID();
+                    }
+                    if (fallback.isNull())
+                    {
+                        fallback = item->getUUID();
+                    }
+                }
+                if (fallback.notNull())
+                {
+                    return fallback;
+                }
+            }
+            llcoro::suspendUntilTimeout(0.25f);
+        }
+        return LLUUID::null;
+    }
+
+    // Returns true if the text was saved into a new item in the object.
+    bool upload_file_to_object(const LLUUID& object_id, const ObjectUploadFile& file)
+    {
+        std::string text;
+        if (!read_text_file(file.path, text))
+        {
+            notify_text_failure(file.name, "the file could not be read");
+            return false;
+        }
+        if (text.size() > MAX_TEXT_UPLOAD_BYTES)
+        {
+            LLSD args;
+            args["NAME"] = file.name;
+            args["MAX"] = LLSD::Integer(MAX_TEXT_UPLOAD_BYTES);
+            LLNotificationsUtil::add("FSBulkUploadTextTooLarge", args);
+            return false;
+        }
+
+        LLViewerObject* object = gObjectList.findObject(object_id);
+        if (!object || !object->getRegion())
+        {
+            notify_text_failure(file.name, "the object is no longer in view");
+            return false;
+        }
+        if (object->getRegion()->getCapability("CreateTaskInventoryItem").empty())
+        {
+            notify_text_failure(file.name, "this region cannot create items inside objects");
+            return false;
+        }
+
+        const bool is_script = file.asset_type == LLAssetType::AT_LSL_TEXT;
+        const char* perm_key = is_script ? "Scripts" : "Notecards";
+        LLPermissions perm;
+        perm.init(gAgent.getID(), gAgent.getID(), LLUUID::null, LLUUID::null);
+        perm.initMasks(PERM_ALL, PERM_ALL,
+                       LLFloaterPerms::getEveryonePerms(perm_key),
+                       LLFloaterPerms::getGroupPerms(perm_key),
+                       PERM_MOVE | LLFloaterPerms::getNextOwnerPerms(perm_key));
+        std::string desc;
+        LLViewerAssetType::generateDescriptionFor(file.asset_type, desc);
+
+        LLSD params;
+        if (is_script)
+        {
+            params["enabled"] = true;
+            params["vm"] = file.lua ? "luau" : "mono";
+        }
+
+        const std::set<LLUUID> before = task_item_ids(object);
+
+        // Step 1: create an empty item in the object.
+        LLEventMailDrop create_pump("FSObjectUploadCreate." + LLUUID::generateNewID().asString(), true);
+        const std::string create_pump_name = create_pump.getName();
+        object->createInventoryItem(file.asset_type,
+                                    is_script ? LLInventoryType::IT_LSL : LLInventoryType::IT_NOTECARD,
+                                    is_script ? (file.lua ? SST_LUA : SST_LSL) : 0,
+                                    file.name, desc, perm, params,
+            [create_pump_name](bool success, const LLSD& response)
+            {
+                LLSD event;
+                event["success"] = success;
+                event["response"] = response;
+                LLEventPumps::instance().obtain(create_pump_name).post(event);
+            });
+
+        const LLSD created = llcoro::suspendUntilEventOnWithTimeout(create_pump, OBJECT_ITEM_CREATE_TIMEOUT,
+                                                                    LLSD().with("timeout", true));
+        if (created.has("timeout"))
+        {
+            notify_text_failure(file.name, "the server did not answer in time");
+            return false;
+        }
+        if (!created["success"].asBoolean())
+        {
+            std::string reason = created["response"]["message"].asString();
+            notify_text_failure(file.name, reason.empty() ? "the server refused to create the item" : reason);
+            return false;
+        }
+
+        LLUUID item_id = created["response"]["item_id"].asUUID();
+        if (item_id.isNull())
+        {
+            item_id = wait_for_new_task_item(object_id, before, file.asset_type, file.name);
+        }
+        if (item_id.isNull())
+        {
+            notify_text_failure(file.name, "the new item did not appear in the object");
+            return false;
+        }
+
+        object = gObjectList.findObject(object_id);
+        LLViewerRegion* region = object ? object->getRegion() : nullptr;
+        if (!region)
+        {
+            notify_text_failure(file.name, "the object is no longer in view");
+            return false;
+        }
+
+        // Step 2: save the file's text into the new item.
+        LLEventMailDrop upload_pump("FSObjectUploadSave." + LLUUID::generateNewID().asString(), true);
+        const std::string upload_pump_name = upload_pump.getName();
+        auto on_done = [upload_pump_name](LLUUID, LLUUID, LLUUID, LLSD response)
+        {
+            LLEventPumps::instance().obtain(upload_pump_name).post(LLSD().with("done", response));
+        };
+        auto on_failed = [upload_pump_name](LLUUID, LLUUID, LLSD, std::string reason)
+        {
+            LLEventPumps::instance().obtain(upload_pump_name).post(LLSD().with("failed", reason));
+            return false;
+        };
+
+        std::string url;
+        LLResourceUploadInfo::ptr_t upload_info;
+        if (is_script)
+        {
+            url = region->getCapability("UpdateScriptTask");
+            upload_info = std::make_shared<LLScriptAssetUpload>(object_id, item_id, file.lua ? "luau" : "mono",
+                                                                true, LLUUID::null, text, on_done, on_failed);
+        }
+        else
+        {
+            url = region->getCapability("UpdateNotecardTaskInventory");
+            LLNotecard notecard(LLNotecard::MAX_SIZE);
+            notecard.setText(text);
+            std::ostringstream buffer;
+            notecard.exportStream(buffer);
+            upload_info = std::make_shared<LLBufferedAssetUploadInfo>(object_id, item_id, LLAssetType::AT_NOTECARD,
+                                                                      buffer.str(), on_done, on_failed);
+        }
+        if (url.empty())
+        {
+            notify_text_failure(file.name, "this region does not accept the upload");
+            return false;
+        }
+        LLViewerAssetUpload::EnqueueInventoryUpload(url, upload_info);
+
+        const LLSD saved = llcoro::suspendUntilEventOnWithTimeout(upload_pump, OBJECT_UPLOAD_TIMEOUT,
+                                                                  LLSD().with("timeout", true));
+        if (saved.has("timeout"))
+        {
+            notify_text_failure(file.name, "the upload timed out; the item may still be empty");
+            return false;
+        }
+        if (saved.has("failed"))
+        {
+            notify_text_failure(file.name, saved["failed"].asString());
+            return false;
+        }
+
+        const LLSD& response = saved["done"];
+        if (is_script && response.has("compiled") && !response["compiled"].asBoolean())
+        {
+            std::string errors;
+            for (const LLSD& line : llsd::inArray(response["errors"]))
+            {
+                errors += line.asString() + "\n";
+            }
+            LLSD args;
+            args["NAME"] = file.name;
+            args["ERRORS"] = errors;
+            LLNotificationsUtil::add("FSBulkUploadScriptErrors", args);
+        }
+        return true;
+    }
+
+    void upload_files_to_object_coro(LLUUID object_id, std::string object_name, std::vector<ObjectUploadFile> files)
+    {
+        S32 done = 0;
+        for (const ObjectUploadFile& file : files)
+        {
+            if (upload_file_to_object(object_id, file))
+            {
+                ++done;
+            }
+        }
+
+        LLSD args;
+        args["DONE"] = done;
+        args["TOTAL"] = (S32)files.size();
+        args["OBJECT"] = object_name;
+        LLNotificationsUtil::add("FSObjectUploadDone", args);
+    }
+}
+
+void FSBulkUpload::pickAndUploadToObject(const LLUUID& object_id, bool allow_lua)
+{
+    if (object_id.isNull() || !gObjectList.findObject(object_id))
+    {
+        LLNotificationsUtil::add("FSObjectUploadNoObject");
+        return;
+    }
+
+    LLFilePickerReplyThread::startPicker(
+        [object_id, allow_lua](const std::vector<std::string>& filenames, LLFilePicker::ELoadFilter, LLFilePicker::ESaveFilter)
+        {
+            std::vector<ObjectUploadFile> files;
+            std::string skipped;
+            for (const std::string& filename : filenames)
+            {
+                ObjectUploadFile file;
+                file.path = filename;
+                file.name = gDirUtilp->getBaseFileName(filename, true);
+                LLInventoryObject::correctInventoryName(file.name);
+
+                const std::string ext = lowercase_extension(gDirUtilp->getExtension(filename));
+                if (ext == "lua" || ext == "luau")
+                {
+                    if (!allow_lua)
+                    {
+                        skipped += gDirUtilp->getBaseFileName(filename) + " (this region does not run Lua scripts)\n";
+                        continue;
+                    }
+                    file.asset_type = LLAssetType::AT_LSL_TEXT;
+                    file.lua = true;
+                }
+                else if (!getTextAssetType(ext, file.asset_type))
+                {
+                    skipped += gDirUtilp->getBaseFileName(filename) + "\n";
+                    continue;
+                }
+                if (file.name.empty())
+                {
+                    file.name = file.asset_type == LLAssetType::AT_LSL_TEXT ? "New Script" : "New Note";
+                }
+                files.push_back(file);
+            }
+
+            if (!skipped.empty())
+            {
+                LLSD args;
+                args["FILES"] = skipped;
+                LLNotificationsUtil::add("FSObjectUploadUnsupported", args);
+            }
+            if (files.empty())
+            {
+                return;
+            }
+
+            LLViewerObject* object = gObjectList.findObject(object_id);
+            if (!object)
+            {
+                LLNotificationsUtil::add("FSObjectUploadNoObject");
+                return;
+            }
+            std::string object_name;
+            if (LLSelectNode* node = LLSelectMgr::getInstance()->getSelection()->findNode(object))
+            {
+                object_name = node->mName;
+            }
+            if (object_name.empty())
+            {
+                object_name = "the selected object";
+            }
+
+            // One file at a time, so each new item can be told apart from the next.
+            LLCoros::instance().launch("FSBulkUpload::uploadToObject",
+                [object_id, object_name, files]() { upload_files_to_object_coro(object_id, object_name, files); });
+        },
+        LLFilePicker::FFLOAD_ALL, true);
 }

@@ -31,6 +31,7 @@
 #include "llassettype.h"
 #include "lluuid.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -58,6 +59,17 @@ namespace FSBulkUpload
     // uploads each file into the inventory folder matching its folder on disk.
     void uploadFolder(const std::string& source_root, const std::vector<std::string>& files,
                       bool allow_2k, const LLUUID& dest_folder);
+
+    // Creates a notecard named name in dest_folder (or the Notecards folder when null)
+    // holding text, which must fit in a notecard. on_saved gets the new item's ID once
+    // the text is saved, or a null ID if creating or saving failed.
+    void createNotecardFromText(const std::string& name, const std::string& text, const LLUUID& dest_folder,
+                                std::function<void(const LLUUID& item_id)> on_saved = nullptr);
+
+    // Asks for script and notecard files on this computer and puts each into the
+    // contents of the object object_id: .lsl as an LSL script, .lua and .luau as a Lua
+    // script (when allow_lua is true), .txt and .md as a notecard.
+    void pickAndUploadToObject(const LLUUID& object_id, bool allow_lua);
 }
 
 #endif // FS_BULKUPLOAD_H

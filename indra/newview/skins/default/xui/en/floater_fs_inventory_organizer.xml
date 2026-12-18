@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<floater
+ name="fs_inventory_organizer"
+ title="Inventory Organizer"
+ min_width="760"
+ min_height="400"
+ width="1100"
+ height="560"
+ save_rect="true"
+ can_resize="true"
+ can_minimize="true"
+ can_close="true">
+  <floater.string name="DateFormatString">
+    [year,datetime,local]-[mthnum,datetime,local]-[day,datetime,local] [hour,datetime,local]:[min,datetime,local]
+  </floater.string>
+  <floater.string name="folder_type">Folder</floater.string>
+  <floater.string name="loading_name">(loading...)</floater.string>
+  <floater.string name="contents_format">[ITEMS] items, [FOLDERS] folders</floater.string>
+  <floater.string name="unknown">unknown</floater.string>
+  <floater.string name="none">(none)</floater.string>
+  <floater.string name="inventory_not_ready">Your inventory is not loaded yet.</floater.string>
+  <floater.string name="still_loading">Your inventory is still loading, so some may be missing: click Find again shortly.</floater.string>
+  <floater.string name="dup_status_none">No duplicates found.</floater.string>
+  <floater.string name="dup_status_found">[GROUPS] sets of duplicates, [EXTRAS] extra copies. The oldest copy of each set is listed first.</floater.string>
+  <floater.string name="demo_status_none">No demos found.</floater.string>
+  <floater.string name="demo_status_found">Found [COUNT] items and folders named "demo" or "demos".</floater.string>
+  <floater.string name="deleted">Deleted [DELETED].</floater.string>
+  <floater.string name="deleted_some_skipped">Deleted [DELETED]; skipped [SKIPPED] (worn, protected or locked).</floater.string>
+  <floater.string name="match_kept">Oldest copy</floater.string>
+  <floater.string name="match_identical">Identical</floater.string>
+  <floater.string name="match_same_names">Same names inside</floater.string>
+  <floater.string name="match_different">Different contents</floater.string>
+  <floater.string name="match_unknown">Contents hidden</floater.string>
+  <floater.string name="diff_name">name</floater.string>
+  <floater.string name="diff_type">type</floater.string>
+  <floater.string name="diff_description">description</floater.string>
+  <floater.string name="diff_creator">creator</floater.string>
+  <floater.string name="diff_permissions">your permissions</floater.string>
+  <floater.string name="diff_next_owner">next owner permissions</floater.string>
+  <floater.string name="diff_folder">folder</floater.string>
+  <floater.string name="diff_contents_count">number of items inside</floater.string>
+  <floater.string name="perm_copy">Copy</floater.string>
+  <floater.string name="perm_modify">Modify</floater.string>
+  <floater.string name="perm_transfer">Transfer</floater.string>
+  <floater.string name="perm_none">None</floater.string>
+  <floater.string name="content_known">contents can be compared</floater.string>
+  <floater.string name="content_hidden">contents hidden by permissions, compared by name only</floater.string>
+  <floater.string name="details_none">Select an entry to see its details and how it compares with the oldest copy.</floater.string>
+  <floater.string name="details_many">[COUNT] entries selected.</floater.string>
+  <floater.string name="details_item_title">[NAME] ([TYPE]), [CONTENT]</floater.string>
+  <floater.string name="details_folder_title">[NAME] (Folder), [CONTENT]</floater.string>
+  <floater.string name="details_where">Location: [PATH]</floater.string>
+  <floater.string name="details_created">Created: [CREATED] by [CREATOR]</floater.string>
+  <floater.string name="details_perms">Your permissions: [PERMS]. Next owner: [NEXT]</floater.string>
+  <floater.string name="details_desc">Description: [DESC]</floater.string>
+  <floater.string name="details_contents">Contains [ITEMS] items in [FOLDERS] folders. Oldest item inside created: [CREATED]</floater.string>
+  <floater.string name="details_oldest">This is the oldest copy in set [SET] of [COPIES]. "Select extra copies" keeps it.</floater.string>
+  <floater.string name="details_compare">Compared with the oldest copy in set [SET], "[OLDEST_NAME]" in [OLDEST_PATH]: [MATCH].</floater.string>
+  <floater.string name="details_differences">Differs in: [LIST].</floater.string>
+  <floater.string name="details_no_differences">No differences in name, description, creator, permissions or folder.</floater.string>
+  <tab_container
+   follows="all"
+   layout="topleft"
+   left="4"
+   top="2"
+   width="1092"
+   height="554"
+   name="organizer_tabs"
+   tab_height="22"
+   tab_min_width="120"
+   tab_position="top">
+    <panel
+     follows="all"
+     layout="topleft"
+     left="0"
+     top="0"
+     width="1092"
+     height="530"
+     label="Find Duplicates"
+     name="duplicates_panel">
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="8"
+       width="64"
+       name="dup_match_label">
+        Match by:
+      </text>
+      <combo_box
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="72"
+       top="4"
+       width="180"
+       name="dup_match_combo"
+       tool_tip="Same name: items of the same kind with the same name. Same contents: copies of the same asset, even if renamed (only items you can see inside). Folders are compared by name and by everything inside them.">
+        <combo_box.item label="Same name and type" name="name" value="name" />
+        <combo_box.item label="Same contents" name="contents" value="contents" />
+      </combo_box>
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="264"
+       top="5"
+       width="210"
+       label="Only within the same folder"
+       name="dup_same_folder_check"
+       tool_tip="Only count entries as duplicates when they are in the same folder. When off, folders with the same name and the same contents are also found anywhere in your inventory." />
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="480"
+       top="5"
+       width="290"
+       label="Delete all extras: only identical copies"
+       name="dup_identical_only_check"
+       initial_value="true"
+       tool_tip="When on, Select extra copies and Delete all extras only pick copies whose contents match the oldest copy exactly." />
+      <button
+       follows="right|top"
+       height="22"
+       layout="topleft"
+       left="996"
+       top="4"
+       width="90"
+       label="Find"
+       name="dup_find_btn" />
+      <scroll_list
+       name="dup_list"
+       layout="topleft"
+       left="6"
+       top="32"
+       width="1080"
+       height="326"
+       follows="all"
+       column_padding="6"
+       draw_heading="true"
+       draw_stripes="true"
+       multi_select="true"
+       sort_column="sort">
+        <columns name="group" label="Set" width="36" sort_column="sort" />
+        <columns name="name" label="Name" dynamicwidth="true" />
+        <columns name="type" label="Type" width="76" />
+        <columns name="location" label="Folder" width="190" />
+        <columns name="created" label="Created" width="110" />
+        <columns name="creator" label="Creator" width="130" />
+        <columns name="perms" label="Perms" width="50" tool_tip="Your permissions: C copy, M modify, T transfer" />
+        <columns name="contents" label="Contents" width="110" />
+        <columns name="match" label="Compared with oldest" width="130" />
+        <columns name="sort" width="-1" />
+      </scroll_list>
+      <text_editor
+       follows="left|right|bottom"
+       layout="topleft"
+       left="6"
+       top="364"
+       width="1080"
+       height="96"
+       word_wrap="true"
+       name="dup_details" />
+      <text
+       follows="left|right|bottom"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="466"
+       width="1080"
+       name="dup_status"
+       use_ellipses="true" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left="6"
+       top="490"
+       width="140"
+       label="Select extra copies"
+       tool_tip="Select every copy except the oldest one in each set."
+       name="dup_select_extras_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="90"
+       label="Select all"
+       name="dup_select_all_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="130"
+       label="Show in inventory"
+       tool_tip="Show the selected entry in your inventory (or double-click it)."
+       name="dup_show_btn" />
+      <button
+       follows="right|bottom"
+       height="24"
+       layout="topleft"
+       left="786"
+       top="490"
+       width="140"
+       label="Delete selected..."
+       tool_tip="Permanently delete the selected entries, after one confirmation. There is no undo."
+       name="dup_delete_btn" />
+      <button
+       follows="right|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="154"
+       label="Delete all extras..."
+       tool_tip="Select every extra copy (keeping the oldest of each set) and permanently delete them, after one confirmation. There is no undo."
+       name="dup_delete_extras_btn" />
+    </panel>
+    <panel
+     follows="all"
+     layout="topleft"
+     left="0"
+     top="0"
+     width="1092"
+     height="530"
+     label="Find Demos"
+     name="demos_panel">
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="8"
+       width="800"
+       name="demo_help">
+        Items and folders with the word "demo" or "demos" in their name (not inside other words such as "demon").
+      </text>
+      <button
+       follows="right|top"
+       height="22"
+       layout="topleft"
+       left="996"
+       top="4"
+       width="90"
+       label="Find"
+       name="demo_find_btn" />
+      <scroll_list
+       name="demo_list"
+       layout="topleft"
+       left="6"
+       top="32"
+       width="1080"
+       height="428"
+       follows="all"
+       column_padding="6"
+       draw_heading="true"
+       draw_stripes="true"
+       multi_select="true"
+       sort_column="name">
+        <columns name="name" label="Name" dynamicwidth="true" />
+        <columns name="type" label="Type" width="80" />
+        <columns name="location" label="Folder" width="260" />
+        <columns name="created" label="Created" width="110" />
+        <columns name="creator" label="Creator" width="140" />
+        <columns name="perms" label="Perms" width="50" tool_tip="Your permissions: C copy, M modify, T transfer" />
+        <columns name="contents" label="Contents" width="120" />
+        <columns name="sort" width="-1" />
+      </scroll_list>
+      <text
+       follows="left|right|bottom"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="466"
+       width="1080"
+       name="demo_status"
+       use_ellipses="true" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left="6"
+       top="490"
+       width="90"
+       label="Select all"
+       name="demo_select_all_btn" />
+      <button
+       follows="left|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="130"
+       label="Show in inventory"
+       tool_tip="Show the selected entry in your inventory (or double-click it)."
+       name="demo_show_btn" />
+      <button
+       follows="right|bottom"
+       height="24"
+       layout="topleft"
+       left="786"
+       top="490"
+       width="140"
+       label="Delete selected..."
+       tool_tip="Permanently delete the selected entries, after one confirmation. There is no undo."
+       name="demo_delete_btn" />
+      <button
+       follows="right|bottom"
+       height="24"
+       layout="topleft"
+       left_pad="6"
+       top="490"
+       width="154"
+       label="Delete all..."
+       tool_tip="Permanently delete every demo found, after one confirmation. There is no undo."
+       name="demo_delete_all_btn" />
+    </panel>
+  </tab_container>
+</floater>
