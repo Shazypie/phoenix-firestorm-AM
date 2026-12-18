@@ -76,6 +76,7 @@
 // <FS:Ansariel> [FS communication UI]
 //#include "llfloaterimnearbychat.h"
 #include "fsfloaternearbychat.h"
+#include "fsmcptools.h" // <FS/> MCP server
 // </FS:Ansariel> [FS communication UI]
 #include "llmarketplacefunctions.h"
 #include "llnotifications.h"
@@ -4819,6 +4820,7 @@ void process_object_properties(LLMessageSystem *msg, void**user_data)
 {
     // Send the result to the corresponding requesters.
     LLSelectMgr::processObjectProperties(msg, user_data);
+    FSMCPTools::onObjectProperties(msg); // <FS/> MCP server
 
     FSAreaSearch* area_search_floater = LLFloaterReg::findTypedInstance<FSAreaSearch>("area_search");
     if (area_search_floater)

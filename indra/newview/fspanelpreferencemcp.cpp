@@ -41,6 +41,9 @@ bool FSPanelPreferenceMCP::postBuild()
         [this](LLUICtrl*, const LLSD&) { copyText(fillIn("claude_command", true)); });
     getChild<LLUICtrl>("copy_codex")->setCommitCallback(
         [this](LLUICtrl*, const LLSD&) { copyText(fillIn("codex_config", true)); });
+    LLUICtrl* folders = getChild<LLUICtrl>("folders");
+    folders->setValue(gSavedSettings.getString("FSMCPFolders"));
+    folders->setCommitCallback([](LLUICtrl* folders, const LLSD&) { gSavedSettings.setString("FSMCPFolders", folders->getValue().asString()); });
     refresh();
     return LLPanelPreference::postBuild();
 }

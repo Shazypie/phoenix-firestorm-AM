@@ -700,6 +700,65 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
          border="false"
          follows="all"
          height="480"
+         label="Files and money"
+         layout="topleft"
+         left="0"
+         name="limits"
+         top="0"
+         width="530">
+            <text
+             follows="left|top"
+             height="30"
+             layout="topleft"
+             left="10"
+             name="folders_label"
+             top="15"
+             width="505"
+             word_wrap="true">
+                Agents may only read and write files in these folders. Put one full path on each line. Leave this empty to allow none.
+            </text>
+            <text_editor
+             commit_on_focus_lost="true"
+             follows="left|top"
+             height="130"
+             layout="topleft"
+             left="10"
+             max_length="8192"
+             name="folders"
+             top="50"
+             width="505"
+             word_wrap="false" />
+            <spinner
+             control_name="FSMCPDailyLimit"
+             decimal_digits="0"
+             follows="left|top"
+             height="23"
+             increment="10"
+             label="Most L$ agents may spend in a day"
+             label_width="220"
+             layout="topleft"
+             left="10"
+             max_val="1000000"
+             min_val="0"
+             name="FSMCPDailyLimit"
+             top="200"
+             width="320" />
+            <text
+             follows="left|top"
+             height="45"
+             layout="topleft"
+             left="10"
+             name="limit_note"
+             top="232"
+             width="505"
+             word_wrap="true">
+                0 means agents can't spend anything. Firestorm still asks you before every payment and every upload that costs L$.
+            </text>
+        </panel>
+        <panel
+         border="false"
+         follows="all"
+         height="480"
          label="Connect"
          layout="topleft"
          left="0"

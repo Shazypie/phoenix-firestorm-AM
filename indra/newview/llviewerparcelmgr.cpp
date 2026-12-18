@@ -72,6 +72,7 @@
 #include "llcorehttputil.h"
 
 #include "llenvironment.h"
+#include "fsmcptools.h" // <FS/> MCP server
 
 const F32 PARCEL_BAN_LINES_DRAW_SECS_ON_COLLISION = 10.f;
 const F32 PARCEL_COLLISION_DRAW_SECS_ON_PROXIMITY = 1.f;
@@ -2222,6 +2223,7 @@ void LLViewerParcelMgr::processParcelAccessListReply(LLMessageSystem *msg, void 
     }*/
 
     LLViewerParcelMgr::getInstance()->notifyObservers();
+    FSMCPTools::onParcelAccessList(parcel_id, message_flags); // <FS/> MCP server
 }
 
 

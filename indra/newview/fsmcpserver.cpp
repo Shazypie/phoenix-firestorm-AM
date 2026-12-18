@@ -25,11 +25,14 @@
 
 #include "fsmcpserver.h"
 
+#include "fsmcptools.h"
 #include "llagent.h"
 #include "llagentui.h"
 #include "lldate.h"
 #include "lldir.h"
+#include "llcoros.h"
 #include "llerrorcontrol.h"
+#include "llimview.h"
 #include "llleap.h"
 #include "llnotificationsutil.h"
 #include "llsdutil.h"
@@ -85,6 +88,11 @@ FSMCPServer::FSMCPServer()
     add("authorize", "Ask whether [\"tool\"] in [\"category\"] may run with [\"access\"] read, change or always.\n"
         "Replies with [\"allowed\"] and [\"reason\"], after asking the user when needed",
         &FSMCPServer::authorize, llsd::map("tool", LLSD(), "category", LLSD(), "access", LLSD(), "reply", LLSD()));
+    add("getPermissions", "Reply with the permission of every category: off, read, ask or allow",
+        &FSMCPServer::getPermissions, need_reply);
+    add("call", "Run [\"tool\"] with [\"args\"], after \"authorize\" allowed it.\n"
+        "Replies with its result, or with [\"error\"]",
+        &FSMCPServer::call, llsd::map("tool", LLSD(), "reply", LLSD()));
     add("getStatus", "Reply with login state, grid, region, parcel, position and FPS",
         &FSMCPServer::getStatus, need_reply);
     add("takeScreenshot", "Save a PNG of the window to [\"filename\"], with the interface if [\"show_ui\"]",
@@ -111,6 +119,7 @@ void FSMCPServer::init()
                 }
             });
     }
+    LLIMModel::getInstance()->addNewMsgCallback([](const LLSD& message) { FSMCPTools::onInstantMessage(message); });
     sServer->restart();
 }
 
@@ -164,6 +173,7 @@ void FSMCPServer::stop()
         delete mLeap; // also ends the server process
     }
     mLeap = nullptr;
+    FSMCPTools::watchPeople(false);
     mStatusText = "Off";
 }
 
@@ -201,7 +211,9 @@ void FSMCPServer::restart()
     if (!mLeap)
     {
         mStatusText = "The MCP server could not be started. See the Firestorm log.";
+        return;
     }
+    FSMCPTools::watchPeople(true);
 }
 
 void FSMCPServer::getConfig(const LLSD& request)
@@ -289,6 +301,28 @@ void FSMCPServer::finish(const LLSD& request, bool allowed, const std::string& r
         mRecentActions.pop_back();
     }
     sendReply(llsd::map("allowed", allowed, "reason", reason), request);
+}
+
+void FSMCPServer::getPermissions(const LLSD& request)
+{
+    Response response(LLSD(), request);
+    for (const auto& [category, setting] : CATEGORY_SETTINGS)
+    {
+        response[category] = gSavedSettings.getString(setting);
+    }
+}
+
+void FSMCPServer::call(const LLSD& request)
+{
+    // Tools wait for Second Life, so each one gets its own coroutine.
+    LLCoros::instance().launch("FSMCPServer::call", [request]()
+    {
+        const LLSD result = FSMCPTools::run(request["tool"].asString(), request["args"]);
+        if (sServer)
+        {
+            sendReply(result, request);
+        }
+    });
 }
 
 void FSMCPServer::getStatus(const LLSD& request)

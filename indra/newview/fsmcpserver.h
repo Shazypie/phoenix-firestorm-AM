@@ -61,6 +61,8 @@ private:
     void getConfig(const LLSD& request);
     void serverStatus(const LLSD& request);
     void authorize(const LLSD& request);
+    void getPermissions(const LLSD& request);
+    void call(const LLSD& request);
     void getStatus(const LLSD& request);
     void takeScreenshot(const LLSD& request);
 
