@@ -208,6 +208,16 @@ class CIWorkflow(Workspace):
         self.assertTrue(ci.read_json('ci-gate.json')['passed'])
         self.assertIn('artifact_ids=', Path(os.environ['GITHUB_OUTPUT']).read_text())
 
+    def test_missing_report_webhook_warns_without_failing(self):
+        gate = ci.check_results(*self.fixture(), 'success')
+        gate['release_type'] = 'Manual'
+        os.environ['MANUAL_WEBHOOK_URL'] = ''
+        captured = io.StringIO()
+        with redirect_stdout(captured), patch.object(ci, 'request_json') as send:
+            ci.send_report(gate)
+        send.assert_not_called()
+        self.assertIn('::warning::', captured.getvalue())
+
     def test_collection_failure_still_notifies_and_blocks(self):
         plan, _, _, _ = self.fixture()
         ci.write_json('ci-plan.json', plan)

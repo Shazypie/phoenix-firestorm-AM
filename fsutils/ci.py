@@ -461,7 +461,10 @@ def report_text(gate, failures_only=False):
 def send_report(gate):
     hook = os.environ.get(CHANNELS[gate['release_type']][1])
     if not hook:
-        raise ValueError('CI report webhook is not configured for this channel')
+        # Forks have no Discord webhook. The report is still in the job log and summary,
+        # and select_hook still refuses to deploy without one.
+        print('::warning::CI report webhook is not configured for this channel; Discord report skipped')
+        return
     url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{gate['repository']}/actions/runs/{gate['run_id']}/attempts/{gate['attempt']}"
     # Complete results remain in the GitHub summary. Discord gets a bounded digest.
     content = report_text(gate, failures_only=not gate['passed'])
