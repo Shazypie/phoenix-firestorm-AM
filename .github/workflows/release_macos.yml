@@ -11,9 +11,11 @@ jobs:
     uses: ./.github/workflows/build_viewer.yml
     with:
       release_platform: macos
-      # Personal builds: Second Life only, universal (arm64 + x86_64), runs on every Mac.
+      # Personal builds: Second Life only, for Apple silicon Macs only.
       release_grid: sl
       release_variant: regular
-      # arm64 macOS runners are often unavailable; Intel runners still build the universal app.
-      release_macos_runner: macos-15-intel
+      release_macos_arch: arm64
+      # If no Apple silicon runner is available, the job is cancelled after 15 minutes. To use an
+      # Intel runner instead, set this to macos-15-intel and remove release_macos_arch.
+      release_macos_runner: macos-15
     secrets: inherit

@@ -1,0 +1,862 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<panel
+ border="true"
+ follows="all"
+ height="514"
+ label="MCP"
+ layout="topleft"
+ left="1"
+ name="mcp"
+ top="1"
+ width="540">
+    <panel.string name="stopped">
+        The server stopped. Turn it off and on again, or see the Firestorm log.
+    </panel.string>
+    <panel.string name="claude_command">claude mcp add --transport http firestorm [URL] --header "Authorization: Bearer [TOKEN]"</panel.string>
+    <panel.string name="codex_config" xml:space="preserve">[mcp_servers.firestorm]
+url = "[URL]"
+http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
+    <tab_container
+     follows="all"
+     height="510"
+     layout="topleft"
+     left="1"
+     name="tabs"
+     tab_min_width="50"
+     tab_position="top"
+     top="3"
+     width="536">
+        <panel
+         border="false"
+         follows="all"
+         height="480"
+         label="Server"
+         layout="topleft"
+         left="0"
+         name="server"
+         top="0"
+         width="530">
+            <check_box
+             control_name="FSMCPEnabled"
+             follows="left|top"
+             height="16"
+             label="Let AI agents on this computer use Firestorm (MCP server)"
+             layout="topleft"
+             left="10"
+             name="FSMCPEnabled"
+             top="15"
+             width="450" />
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="status_label"
+             top="42"
+             width="60">
+                Status:
+            </text>
+            <text
+             follows="left|top"
+             height="30"
+             layout="topleft"
+             left="75"
+             name="status"
+             top="42"
+             width="440"
+             word_wrap="true">
+                Off
+            </text>
+            <spinner
+             control_name="FSMCPPort"
+             decimal_digits="0"
+             follows="left|top"
+             height="23"
+             increment="1"
+             label="Port"
+             label_width="60"
+             layout="topleft"
+             left="10"
+             max_val="65535"
+             min_val="1024"
+             name="FSMCPPort"
+             top="80"
+             width="140" />
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="token_label"
+             top="117"
+             width="90">
+                Access token:
+            </text>
+            <button
+             follows="left|top"
+             height="23"
+             label="Copy"
+             layout="topleft"
+             left="100"
+             name="copy_token"
+             top="112"
+             width="80" />
+            <button
+             follows="left|top"
+             height="23"
+             label="Make a new one"
+             layout="topleft"
+             left="190"
+             name="new_token"
+             top="112"
+             width="130" />
+            <text
+             follows="left|top"
+             height="30"
+             layout="topleft"
+             left="10"
+             name="token_note"
+             top="142"
+             width="500"
+             word_wrap="true">
+                Agents need this token to connect. Making a new one disconnects agents that use the old one.
+            </text>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="recent_label"
+             top="185"
+             width="500">
+                Recent agent actions:
+            </text>
+            <text_editor
+             enabled="false"
+             follows="left|top"
+             height="255"
+             layout="topleft"
+             left="10"
+             max_length="65536"
+             name="recent_actions"
+             top="205"
+             width="505"
+             word_wrap="true" />
+        </panel>
+        <panel
+         border="false"
+         follows="all"
+         height="480"
+         label="Permissions"
+         layout="topleft"
+         left="0"
+         name="permissions"
+         top="0"
+         width="530">
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="permissions_note"
+             top="15"
+             width="500">
+                "Ask me first" shows a confirmation in Firestorm before each change.
+            </text>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_session"
+             top="44"
+             width="220">
+                Session and debugging
+            </text>
+            <combo_box
+             control_name="FSMCPAccessSession"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_session"
+             top="40"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_scripts"
+             top="71"
+             width="220">
+                Scripts and notecards
+            </text>
+            <combo_box
+             control_name="FSMCPAccessScripts"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_scripts"
+             top="67"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_contents"
+             top="98"
+             width="220">
+                Object contents
+            </text>
+            <combo_box
+             control_name="FSMCPAccessContents"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_contents"
+             top="94"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_inventory"
+             top="125"
+             width="220">
+                Inventory
+            </text>
+            <combo_box
+             control_name="FSMCPAccessInventory"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_inventory"
+             top="121"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_objects"
+             top="152"
+             width="220">
+                Finding objects
+            </text>
+            <combo_box
+             control_name="FSMCPAccessObjects"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_objects"
+             top="148"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_building"
+             top="179"
+             width="220">
+                Building
+            </text>
+            <combo_box
+             control_name="FSMCPAccessBuilding"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_building"
+             top="175"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_materials"
+             top="206"
+             width="220">
+                Textures and materials
+            </text>
+            <combo_box
+             control_name="FSMCPAccessMaterials"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_materials"
+             top="202"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_uploads"
+             top="233"
+             width="220">
+                Uploads
+            </text>
+            <combo_box
+             control_name="FSMCPAccessUploads"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_uploads"
+             top="229"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_social"
+             top="260"
+             width="220">
+                Chat, people and groups
+            </text>
+            <combo_box
+             control_name="FSMCPAccessSocial"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_social"
+             top="256"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_avatar"
+             top="287"
+             width="220">
+                Avatar and movement
+            </text>
+            <combo_box
+             control_name="FSMCPAccessAvatar"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_avatar"
+             top="283"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_money"
+             top="314"
+             width="220">
+                Money, giving, deleting
+            </text>
+            <combo_box
+             control_name="FSMCPAccessMoney"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_money"
+             top="310"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Always ask"
+                 name="ask"
+                 value="ask" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_lookup"
+             top="341"
+             width="220">
+                UUIDs and lookup
+            </text>
+            <combo_box
+             control_name="FSMCPAccessLookup"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_lookup"
+             top="337"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_environment"
+             top="368"
+             width="220">
+                EEP environments
+            </text>
+            <combo_box
+             control_name="FSMCPAccessEnvironment"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_environment"
+             top="364"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_transfer"
+             top="395"
+             width="220">
+                Imports and exports
+            </text>
+            <combo_box
+             control_name="FSMCPAccessTransfer"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_transfer"
+             top="391"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="label_display"
+             top="422"
+             width="220">
+                Show me in Firestorm
+            </text>
+            <combo_box
+             control_name="FSMCPAccessDisplay"
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="240"
+             name="access_display"
+             top="418"
+             width="150">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="Read only"
+                 name="read"
+                 value="read" />
+                <combo_box.item
+                 label="Ask me first"
+                 name="ask"
+                 value="ask" />
+                <combo_box.item
+                 label="Allow"
+                 name="allow"
+                 value="allow" />
+            </combo_box>
+        </panel>
+        <panel
+         border="false"
+         follows="all"
+         height="480"
+         label="Files and money"
+         layout="topleft"
+         left="0"
+         name="limits"
+         top="0"
+         width="530">
+            <text
+             follows="left|top"
+             height="30"
+             layout="topleft"
+             left="10"
+             name="folders_label"
+             top="15"
+             width="505"
+             word_wrap="true">
+                Agents may only read and write files in these folders. Put one full path on each line. Leave this empty to allow none.
+            </text>
+            <text_editor
+             commit_on_focus_lost="true"
+             follows="left|top"
+             height="130"
+             layout="topleft"
+             left="10"
+             max_length="8192"
+             name="folders"
+             top="50"
+             width="505"
+             word_wrap="false" />
+            <spinner
+             control_name="FSMCPDailyLimit"
+             decimal_digits="0"
+             follows="left|top"
+             height="23"
+             increment="10"
+             label="Most L$ agents may spend in a day"
+             label_width="220"
+             layout="topleft"
+             left="10"
+             max_val="1000000"
+             min_val="0"
+             name="FSMCPDailyLimit"
+             top="200"
+             width="320" />
+            <text
+             follows="left|top"
+             height="45"
+             layout="topleft"
+             left="10"
+             name="limit_note"
+             top="232"
+             width="505"
+             word_wrap="true">
+                0 means agents can't spend anything. Firestorm still asks you before every payment and every upload that costs L$.
+            </text>
+        </panel>
+        <panel
+         border="false"
+         follows="all"
+         height="480"
+         label="Connect"
+         layout="topleft"
+         left="0"
+         name="connect"
+         top="0"
+         width="530">
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="claude_label"
+             top="15"
+             width="500">
+                Claude Code: copy this command and run it in a terminal.
+            </text>
+            <text_editor
+             enabled="false"
+             follows="left|top"
+             height="55"
+             layout="topleft"
+             left="10"
+             max_length="65536"
+             name="claude_text"
+             top="35"
+             width="505"
+             word_wrap="true" />
+            <button
+             follows="left|top"
+             height="23"
+             label="Copy command"
+             layout="topleft"
+             left="10"
+             name="copy_claude"
+             top="95"
+             width="130" />
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="codex_label"
+             top="135"
+             width="500">
+                Codex: copy this into ~/.codex/config.toml, then restart Codex.
+            </text>
+            <text_editor
+             enabled="false"
+             follows="left|top"
+             height="70"
+             layout="topleft"
+             left="10"
+             max_length="65536"
+             name="codex_text"
+             top="155"
+             width="505"
+             word_wrap="true" />
+            <button
+             follows="left|top"
+             height="23"
+             label="Copy settings"
+             layout="topleft"
+             left="10"
+             name="copy_codex"
+             top="230"
+             width="130" />
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="chatgpt_label"
+             top="270"
+             width="500">
+                ChatGPT
+            </text>
+            <text
+             follows="left|top"
+             height="80"
+             layout="topleft"
+             left="10"
+             name="chatgpt_text"
+             top="290"
+             width="500"
+             parse_urls="true"
+             word_wrap="true">
+                ChatGPT cannot reach this computer directly. Set up the OpenAI Secure MCP Tunnel and point it at the address shown on the Server tab, with the access token. Then add a connector in ChatGPT and choose Tunnel. Your ChatGPT plan may limit it to reading. Guide: https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
+            </text>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
+             name="copy_note"
+             top="385"
+             width="500">
+                The copied text contains your access token. Keep it private.
+            </text>
+        </panel>
+    </tab_container>
+</panel>

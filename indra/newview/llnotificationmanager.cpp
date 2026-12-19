@@ -33,6 +33,7 @@
 
 #include "llfloaterimnearbychathandler.h"
 #include "llnotifications.h"
+#include "fsmcptools.h" // <FS/> MCP server
 
 using namespace LLNotificationsUI;
 
@@ -66,6 +67,7 @@ void LLNotificationManager::init()
 //--------------------------------------------------------------------------
 void LLNotificationManager::onChat(const LLChat& msg, const LLSD &args)
 {
+    FSMCPTools::onChat(msg); // <FS/> MCP server
     if(mChatHandler)
         mChatHandler->processChat(msg, args);
 }

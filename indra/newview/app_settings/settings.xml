@@ -28498,6 +28498,237 @@ Change of this parameter will affect the layout of buttons in notification toast
       </array>
     </map>
     <!-- </FS:TP> -->
+    <key>FSMCPEnabled</key>
+    <map>
+      <key>Comment</key>
+      <string>Run the MCP server that lets AI agents on this computer use the viewer</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>Boolean</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
+    <key>FSMCPPort</key>
+    <map>
+      <key>Comment</key>
+      <string>Local port of the MCP server</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>8765</integer>
+    </map>
+    <key>FSMCPToken</key>
+    <map>
+      <key>Comment</key>
+      <string>Access token agents need to connect to the MCP server</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSMCPServerPath</key>
+    <map>
+      <key>Comment</key>
+      <string>MCP server program to run instead of the bundled one (for development)</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSMCPAccessSession</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Session and debugging. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>ask</string>
+    </map>
+    <key>FSMCPAccessScripts</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Scripts and notecards. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>ask</string>
+    </map>
+    <key>FSMCPAccessContents</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Object contents. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>ask</string>
+    </map>
+    <key>FSMCPAccessInventory</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Inventory. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>ask</string>
+    </map>
+    <key>FSMCPAccessObjects</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Finding objects. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessBuilding</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Building. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>ask</string>
+    </map>
+    <key>FSMCPAccessMaterials</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Textures and materials. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessUploads</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Uploads. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessSocial</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Chat, people and groups. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessAvatar</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Avatar and movement. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessMoney</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Money, giving, deleting. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>off</string>
+    </map>
+    <key>FSMCPAccessLookup</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: UUIDs and lookup. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessEnvironment</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: EEP environments. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessTransfer</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Imports and exports. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>read</string>
+    </map>
+    <key>FSMCPAccessDisplay</key>
+    <map>
+      <key>Comment</key>
+      <string>What AI agents may do: Show me in Firestorm. One of off, read, ask or allow</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string>allow</string>
+    </map>
+    <key>FSMCPFolders</key>
+    <map>
+      <key>Comment</key>
+      <string>Folders on this computer that AI agents may read and write, one full path per line</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>String</string>
+      <key>Value</key>
+      <string></string>
+    </map>
+    <key>FSMCPDailyLimit</key>
+    <map>
+      <key>Comment</key>
+      <string>The most L$ that AI agents may spend in a day</string>
+      <key>Persist</key>
+      <integer>1</integer>
+      <key>Type</key>
+      <string>S32</string>
+      <key>Value</key>
+      <integer>0</integer>
+    </map>
     <key>FSStreamtitleHistoryLength</key>
     <map>
         <key>Comment</key>

@@ -169,6 +169,19 @@ set(viewer_SOURCE_FILES
     fslslpreprocviewer.cpp
     fsmaniprotatejoint.cpp
     fsmaniptranslatejoint.cpp
+    fsmcpserver.cpp
+    fsmcptools.cpp
+    fsmcptoolsavatar.cpp
+    fsmcptoolsbuild.cpp
+    fsmcptoolsdisplay.cpp
+    fsmcptoolsenvironment.cpp
+    fsmcptoolsinventory.cpp
+    fsmcptoolsland.cpp
+    fsmcptoolsmaterials.cpp
+    fsmcptoolsobjects.cpp
+    fsmcptoolsscripts.cpp
+    fsmcptoolssocial.cpp
+    fsmcptoolstransfer.cpp
     fsmoneytracker.cpp
     fsnamelistavatarmenu.cpp
     fsnearbychatbarlistener.cpp
@@ -181,6 +194,7 @@ set(viewer_SOURCE_FILES
     fspanelimcontrolpanel.cpp
     fspanellogin.cpp
     fspanelpreferenceuisounds.cpp
+    fspanelpreferencemcp.cpp
     fspanelprefs.cpp
     fspanelradar.cpp
     fsparticipantlist.cpp
@@ -1056,6 +1070,8 @@ set(viewer_HEADER_FILES
     fslslpreproc.h
     fslslpreprocpath.h # <FS:Beq> Extended non-ASCII path test coverage. </FS:Beq>
     fslslpreprocviewer.h
+    fsmcpserver.h
+    fsmcptools.h
     fsmoneytracker.h
     fsmaniprotatejoint.h
     fsmaniptranslatejoint.h
@@ -1070,6 +1086,7 @@ set(viewer_HEADER_FILES
     fspanelimcontrolpanel.h
     fspanellogin.h
     fspanelpreferenceuisounds.h
+    fspanelpreferencemcp.h
     fspanelprefs.h
     fspanelradar.h
     fsparticipantlist.h

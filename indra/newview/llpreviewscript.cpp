@@ -91,6 +91,7 @@
 #include "rlvlocks.h"
 // [/RLVa:KB]
 #include "fsscriptlibrary.h"
+#include "fsmcptools.h" // <FS/> MCP server
 
 // NaCl - LSL Preprocessor
 #include "fslslpreproc.h"
@@ -3594,6 +3595,17 @@ void LLLiveLSLEditor::processScriptRunningReply(LLMessageSystem* msg, void**)
     LLUUID object_id;
     msg->getUUIDFast(_PREHASH_Script, _PREHASH_ObjectID, object_id);
     msg->getUUIDFast(_PREHASH_Script, _PREHASH_ItemID, item_id);
+
+    // <FS> MCP server
+    {
+        bool running = false, mono = false, luau = false, luau_language = false;
+        msg->getBOOLFast(_PREHASH_Script, _PREHASH_Running, running);
+        msg->getBOOLFast(_PREHASH_Script, _PREHASH_Mono, mono);
+        msg->getBOOLFast(_PREHASH_Script, _PREHASH_Luau, luau);
+        msg->getBOOLFast(_PREHASH_Script, _PREHASH_LuauLanguage, luau_language);
+        FSMCPTools::onScriptRunning(object_id, item_id, running, luau ? (luau_language ? "luau" : "lsl-luau") : mono ? "mono" : "lsl2");
+    }
+    // </FS>
 
     LLSD floater_key;
     floater_key["taskid"] = object_id;

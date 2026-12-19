@@ -237,6 +237,7 @@ else (USE_BUGSPLAT)
     message(STATUS "Not building with BugSplat")
 endif (USE_BUGSPLAT)
 
+include(FSMCP) # <FS/> MCP server
 add_subdirectory(${VIEWER_PREFIX}newview)
 add_dependencies(viewer firestorm-bin)
 

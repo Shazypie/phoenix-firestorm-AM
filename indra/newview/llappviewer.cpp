@@ -302,6 +302,7 @@ using namespace LL;
 #include "llviewernetwork.h"
 // define a self-registering event API object
 #include "llappviewerlistener.h"
+#include "fsmcpserver.h" // <FS> MCP server for AI agents
 
 #include "aoengine.h"
 #include "fsradar.h"
@@ -1448,6 +1449,8 @@ bool LLAppViewer::init()
         }
     }
 
+    FSMCPServer::init(); // <FS> MCP server for AI agents
+
     if (gSavedSettings.getBOOL("QAMode") && gSavedSettings.getS32("QAModeEventHostPort") > 0)
     {
         LL_WARNS("InitInfo") << "QAModeEventHostPort DEPRECATED: "
@@ -2162,6 +2165,7 @@ bool LLAppViewer::cleanup()
 
     // Kill off LLLeap objects. We can find them all because LLLeap is derived
     // from LLInstanceTracker.
+    FSMCPServer::cleanup(); // <FS> MCP server for AI agents
     LLLeap::instance_snapshot().deleteAll();
 
     //flag all elements as needing to be destroyed immediately
