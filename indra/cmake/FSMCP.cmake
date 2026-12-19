@@ -39,11 +39,12 @@ if(FS_MCP_SERVER)
     list(GET pair 0 rid)
     list(GET pair 1 folder)
     message(STATUS "Building the MCP server for ${rid}")
+    # Build scripts set an environment variable "platform", which .NET would take as its own Platform.
     # A virus scanner can briefly lock the new files, so try a second time.
     foreach(attempt RANGE 1 2)
       execute_process(
         COMMAND "${DOTNET_EXECUTABLE}" publish "${FS_MCP_SOURCE_DIR}/src/FirestormMcp/FirestormMcp.csproj"
-          -c Release -r ${rid} --self-contained
+          -c Release -r ${rid} --self-contained -p:Platform=AnyCPU
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
           --artifacts-path "${CMAKE_BINARY_DIR}/fsmcp-build" -o "${FS_MCP_OUTPUT_DIR}/${folder}"
         RESULT_VARIABLE result)
