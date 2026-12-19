@@ -1,6 +1,14 @@
 name: Build macOS release
 on:
   workflow_dispatch:
+    inputs:
+      arch:
+        description: 'arm64 runs on Apple silicon Macs only; universal runs on every Mac but takes longer to build'
+        type: choice
+        options:
+          - arm64
+          - universal
+        default: arm64
 
 permissions:
   contents: read
@@ -11,11 +19,12 @@ jobs:
     uses: ./.github/workflows/build_viewer.yml
     with:
       release_platform: macos
-      # Personal builds: Second Life only, for Apple silicon Macs only.
+      # Personal builds: Second Life only.
       release_grid: sl
       release_variant: regular
-      release_macos_arch: arm64
+      # Empty builds both architectures.
+      release_macos_arch: ${{ inputs.arch != 'universal' && 'arm64' || '' }}
       # If no Apple silicon runner is available, the job is cancelled after 15 minutes. To use an
-      # Intel runner instead, set this to macos-15-intel and remove release_macos_arch.
+      # Intel runner instead, set this to macos-15-intel and choose universal.
       release_macos_runner: macos-15
     secrets: inherit
