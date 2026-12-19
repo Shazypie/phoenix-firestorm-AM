@@ -20,6 +20,11 @@ on:
         type: string
         required: false
         default: ''
+      release_macos_arch:
+        description: 'Optional: build only this macOS architecture. The runner must match it, because the tests run there.'
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       include_tracy:
@@ -51,7 +56,7 @@ env:
   FS_BUGSPLAT: ${{ secrets.BUGSPLAT_DEFAULT_DB != '' }}
   FS_ALLOW_UNSIGNED_MACOS: ${{ secrets.FS_CERT == '' }}
   FS_ALLOW_UNSIGNED_WINDOWS: ${{ secrets.AZURE_CLIENT_ID == '' }}
-  EXTRA_ARGS: ${{ secrets.RCLONE_CONFIG != '' && '-DUSE_FMODSTUDIO=ON -DUSE_KDU=ON' || '' }} ${{ secrets.BUGSPLAT_DEFAULT_DB != '' && '--crashreporting' || '' }} --lto
+  EXTRA_ARGS: ${{ secrets.RCLONE_CONFIG != '' && '-DUSE_FMODSTUDIO=ON -DUSE_KDU=ON' || '' }} ${{ secrets.BUGSPLAT_DEFAULT_DB != '' && '--crashreporting' || '' }} ${{ inputs.release_macos_arch != '' && format('-DLL_MACOS_ARCHITECTURES:STRING={0}', inputs.release_macos_arch) || '' }} --lto
   build_secrets_checkout: ${{github.workspace}}/signing
   XZ_DEFAULTS: -T0
   FS_RELEASE_TYPE: Unknown
