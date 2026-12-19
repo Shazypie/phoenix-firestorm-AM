@@ -1374,6 +1374,61 @@
         <key>Value</key>
             <integer>0</integer>
         </map>
+    <key>FSMakeoverStudioFolder</key>
+        <map>
+        <key>Comment</key>
+            <string>Make Over Studio: the inventory folder holding the body look presets.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>String</string>
+        <key>Value</key>
+            <string />
+        </map>
+    <key>FSMakeoverSnapshotFolder</key>
+        <map>
+        <key>Comment</key>
+            <string>Make Over Studio: the folder holding links to the outfit worn before the last swap, for Reset.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>String</string>
+        <key>Value</key>
+            <string />
+        </map>
+    <key>FSMakeoverSnapshotOutfit</key>
+        <map>
+        <key>Comment</key>
+            <string>Make Over Studio: the saved outfit worn unchanged before the last swap, if any; Reset wears it again.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>String</string>
+        <key>Value</key>
+            <string />
+        </map>
+    <key>FSMakeoverMyBodyPreset</key>
+        <map>
+        <key>Comment</key>
+            <string>Make Over Studio: the preset set as MY BODY.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>String</string>
+        <key>Value</key>
+            <string />
+        </map>
+    <key>FSMakeoverOutfitBasePreset</key>
+        <map>
+        <key>Comment</key>
+            <string>Make Over Studio: the preset set as OUTFIT BASE.</string>
+        <key>Persist</key>
+            <integer>1</integer>
+        <key>Type</key>
+            <string>String</string>
+        <key>Value</key>
+            <string />
+        </map>
      <key>FSRememberSnapshotPathSessions</key>
         <map>
         <key>Comment</key>

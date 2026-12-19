@@ -83,6 +83,7 @@
 #include "llviewernetwork.h" // <FS:Beq> For LLGridManager
 #include "lggcontactsets.h" // <FS:PP> FIRE-32401: Contact Sets on groups list in profile
 
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
 #include "fsdata.h"
 #include "fsradar.h"        // <FS:Zi> Update notes in radar when edited
 #include "llviewermenu.h"
@@ -2139,6 +2140,12 @@ void LLPanelProfileSecondLife::onCommitMenu(const LLSD& userdata)
         mUnblockButton->setVisible(is_blocked);
         // </FS:PP>
     }
+    // <FS> Quiet mute
+    else if (item_name == "toggle_quiet_mute")
+    {
+        FSAvatarMuteList::toggle(agent_id);
+    }
+    // </FS>
     else if (item_name == "copy_user_id")
     {
         LLWString wstr = utf8str_to_wstring(getAvatarId().asString());
@@ -2318,6 +2325,12 @@ bool LLPanelProfileSecondLife::onEnableMenu(const LLSD& userdata)
     {
         return LLAvatarActions::canBlock(agent_id);
     }
+    // <FS> Quiet mute
+    else if (item_name == "toggle_quiet_mute")
+    {
+        return FSAvatarMuteList::canMute(agent_id);
+    }
+    // </FS>
     else if (item_name == "agent_permissions")
     {
         return LLAvatarActions::isFriend(agent_id);
@@ -2362,6 +2375,12 @@ bool LLPanelProfileSecondLife::onCheckMenu(const LLSD& userdata)
     {
         return LLAvatarActions::isBlocked(agent_id);
     }
+    // <FS> Quiet mute
+    if (item_name == "toggle_quiet_mute")
+    {
+        return FSAvatarMuteList::isMutedAgent(agent_id);
+    }
+    // </FS>
     return false;
 }
 

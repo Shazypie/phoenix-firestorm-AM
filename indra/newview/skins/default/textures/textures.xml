@@ -189,6 +189,11 @@ with the same filename but different name
   <texture name="Command_RFO_Icon"        file_name="toolbar_icons/RFO_ON.png"        preload="true" />
   <texture name="Command_Render_World_Off_Icon" file_name="toolbar_icons/render_world_off.png" preload="true" />
   <!-- /RFO Changes -->
+  <!-- <FS> Make Over Studio -->
+  <texture name="Command_MyBody_Icon"       file_name="toolbar_icons/makeover_my_body.png"     preload="true" />
+  <texture name="Command_OutfitBase_Icon"   file_name="toolbar_icons/makeover_outfit_base.png" preload="true" />
+  <texture name="Command_OutfitReset_Icon"  file_name="toolbar_icons/makeover_reset.png"       preload="true" />
+  <!-- </FS> -->
   <texture name="Command_View_Icon"         file_name="toolbar_icons/view.png"         preload="true" />
   <texture name="Command_CameraBookmarks_Icon" file_name="toolbar_icons/camera_bookmark.png" preload="true" /> <!-- <FS:Trish/> Camera bookmarks -->
   <texture name="Command_Voice_Icon"        file_name="toolbar_icons/nearbyvoice.png"  preload="true" />

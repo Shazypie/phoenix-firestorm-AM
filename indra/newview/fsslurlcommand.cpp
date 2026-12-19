@@ -37,6 +37,7 @@
 #include "llnotificationsutil.h"
 #include "llspeakers.h"
 
+#include "fsavatarmutelist.h"
 #include "fsfloaterimcontainer.h"
 #include "fsfloaterim.h"
 
@@ -128,6 +129,12 @@ public:
             {
                 LLAvatarActions::toggleBlock(target_id);
             }
+            return true;
+        }
+
+        if (verb == "quietmute")
+        {
+            FSAvatarMuteList::toggle(target_id);
             return true;
         }
 

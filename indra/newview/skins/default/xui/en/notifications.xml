@@ -15960,8 +15960,21 @@ Select one object you can modify before uploading files into its contents.
    name="FSObjectUploadUnsupported"
    type="notify">
     <tag>fail</tag>
-These files were skipped. Only .lsl, .lua and .luau scripts and .txt and .md notecards can be uploaded into an object:
+These files were skipped. An object can take .lsl, .lua and .luau scripts, .txt and .md notecards, images as textures, .wav sounds, .anim animations and .gltf or .glb materials:
 [FILES]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSObjectUploadConfirmCost"
+   type="alertmodal">
+Upload [COUNT] textures, sounds, animations or materials into &quot;[OBJECT]&quot; for L$[COST]?
+
+Each is uploaded to your inventory as usual and a copy is put into the object. The copy in your inventory is kept.
+    <tag>confirm</tag>
+    <usetemplate
+     name="okcancelbuttons"
+     notext="Cancel"
+     yestext="Upload"/>
   </notification>
   <notification
    icon="notifytip.tga"

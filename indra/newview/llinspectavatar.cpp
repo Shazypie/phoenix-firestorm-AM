@@ -46,6 +46,7 @@
 #include "llfloaterreg.h"
 #include "lltextbox.h"
 #include "lltrans.h"
+#include "fsavatarmutelist.h"      // <FS/> Quiet mute
 #include "fsfloateravataralign.h"  // <FS:Chanayane> Compass floater
 #include "llviewerobjectlist.h"    // <FS:Chanayane> Compass floater
 #include "llvoavatar.h"            // <FS:Chanayane> Compass floater
@@ -280,6 +281,11 @@ LLInspectAvatar::LLInspectAvatar(const LLSD& sd)
     mEnableCallbackRegistrar.add("InspectAvatar.Gear.EnablePay",                boost::bind(&LLInspectAvatar::enablePay, this));
     mEnableCallbackRegistrar.add("InspectAvatar.EnableMute",                    boost::bind(&LLInspectAvatar::enableMute, this));
     mEnableCallbackRegistrar.add("InspectAvatar.EnableUnmute",                  boost::bind(&LLInspectAvatar::enableUnmute, this));
+    // <FS> Quiet mute
+    mCommitCallbackRegistrar.add("InspectAvatar.QuietMute", [this](LLUICtrl*, const LLSD&) { FSAvatarMuteList::toggle(mAvatarID); closeFloater(); });
+    mEnableCallbackRegistrar.add("InspectAvatar.IsQuietMuted", [this](LLUICtrl*, const LLSD&) { return FSAvatarMuteList::isMutedAgent(mAvatarID); });
+    mEnableCallbackRegistrar.add("InspectAvatar.CanQuietMute", [this](LLUICtrl*, const LLSD&) { return FSAvatarMuteList::canMute(mAvatarID); });
+    // </FS>
     // </FS:Ansariel>
 
     // can't make the properties request until the widgets are constructed

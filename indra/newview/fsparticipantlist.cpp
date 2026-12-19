@@ -26,6 +26,7 @@
 
 #include "llviewerprecompiledheaders.h"
 #include "fsparticipantlist.h"
+#include "fsavatarmutelist.h"
 
 // common includes
 #include "lltrans.h"
@@ -535,6 +536,9 @@ LLContextMenu* FSParticipantList::FSParticipantListMenu::createMenu()
     registrar.add("Avatar.ZoomIn", boost::bind(&LLAvatarActions::zoomIn, mUUIDs.front()));
     registrar.add("Avatar.BanMember", boost::bind(&FSParticipantList::FSParticipantListMenu::banSelectedMember, this, mUUIDs.front()));
     registrar.add("Avatar.BanFromAllGroups", boost::bind(&LLGroupActions::banFromAllGroups, mUUIDs.front())); // <FS:PP> Ban from all groups
+    registrar.add("Avatar.QuietMute", boost::bind(&FSAvatarMuteList::toggle, mUUIDs.front()));
+    enable_registrar.add("Avatar.IsQuietMuted", boost::bind(&FSAvatarMuteList::isMutedAgent, mUUIDs.front()));
+    enable_registrar.add("Avatar.CanQuietMute", boost::bind(&FSAvatarMuteList::canMute, mUUIDs.front()));
 
     registrar.add("ParticipantList.ModerateVoice", boost::bind(&FSParticipantList::FSParticipantListMenu::moderateVoice, this, _2));
 

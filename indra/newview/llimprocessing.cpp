@@ -71,6 +71,7 @@
 
 // Firestorm includes
 #include "exogroupmutelist.h"
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
 #include "fscommon.h"
 #include "fsdata.h"
 #include "fskeywords.h"
@@ -1039,6 +1040,46 @@ void LLIMProcessing::processNewMessage(LLUUID from_id,
         }
     }
     // NaCl End
+
+    // <FS> Quiet mute: no IMs, teleport offers/requests or conference invites
+    //      from quietly muted avatars, and no notification that they arrived.
+    //      A conversation the user already has open with them is left alone.
+    if (from_id.notNull() && from_id != gAgentID && !is_muted && FSAvatarMuteList::instance().isMuted(from_id))
+    {
+        switch (dialog)
+        {
+            case IM_NOTHING_SPECIAL:
+                if (!gIMMgr->hasSession(LLIMMgr::computeSessionID(IM_NOTHING_SPECIAL, from_id)))
+                {
+                    FSAvatarMuteList::logDroppedIM(from_id, name, message);
+                    return;
+                }
+                break;
+            case IM_TYPING_START:
+            case IM_TYPING_STOP:
+                if (!gIMMgr->hasSession(LLIMMgr::computeSessionID(IM_NOTHING_SPECIAL, from_id)))
+                {
+                    return;
+                }
+                break;
+            case IM_LURE_USER:
+            case IM_TELEPORT_REQUEST:
+                LL_INFOS("QuietMute") << "Ignored teleport offer/request from quietly muted avatar " << from_id << LL_ENDL;
+                return;
+            case IM_SESSION_SEND:
+            case IM_SESSION_INVITE:
+                // A conference (ad-hoc) chat they started; group chats are not affected
+                if (!gAgent.isInGroup(session_id) && !gIMMgr->hasSession(session_id))
+                {
+                    LL_INFOS("QuietMute") << "Ignored conference invite from quietly muted avatar " << from_id << LL_ENDL;
+                    return;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    // </FS>
 
     std::string separator_string(": ");
 

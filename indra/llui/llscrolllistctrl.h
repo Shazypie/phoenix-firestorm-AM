@@ -251,6 +251,13 @@ public:
     // Convenience function; *TODO: replace with setter above + boost::bind() in calling code
     void            setDoubleClickCallback( std::function<void (void* userdata)> cb, void* userdata) { mOnDoubleClickCallback = std::bind(cb, userdata); }
 
+    // <FS> Dragging one column header onto another reports both column names;
+    // the owner decides whether and how to reorder the columns.
+    typedef std::function<void (const std::string& dragged, const std::string& target)> column_drag_callback_t;
+    void            setColumnDragCallback(column_drag_callback_t cb) { mColumnDragCallback = cb; }
+    const column_drag_callback_t& getColumnDragCallback() const { return mColumnDragCallback; }
+    // </FS>
+
     void            swapWithNext(S32 index);
     void            swapWithPrevious(S32 index);
 
@@ -611,6 +618,8 @@ private:
 
     typedef std::vector<LLScrollListColumn*> ordered_columns_t;
     ordered_columns_t   mColumnsIndexed;
+
+    column_drag_callback_t mColumnDragCallback; // <FS/>
 
     typedef std::pair<S32, bool> sort_column_t;
     std::vector<sort_column_t>  mSortColumns;

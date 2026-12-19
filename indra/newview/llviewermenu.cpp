@@ -158,6 +158,8 @@
 #include "gltfscenemanager.h"
 #include "gltf/asset.h"
 // [RLVa:KB] - Checked: 2011-05-22 (RLVa-1.3.1a)
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
+#include "fsmakeoverstudio.h" // <FS/> Make Over Studio
 #include "fsavatarrenderpersistence.h"
 #include "rlvactions.h"
 #include "rlvhandler.h"
@@ -4417,6 +4419,38 @@ bool enable_object_mute()
                !LLMuteList::getInstance()->isMuted(object->getID());
     }
 }
+
+// <FS> Quiet mute: the avatar the world/pie menu was opened on
+static LLUUID get_quiet_mute_target()
+{
+    LLViewerObject* object = LLSelectMgr::getInstance()->getSelection()->getPrimaryObject();
+    LLVOAvatar* avatar = object ? find_avatar_from_object(object) : nullptr;
+    if (!avatar || avatar->isSelf() || !RlvActions::canShowName(RlvActions::SNC_DEFAULT, avatar->getID()))
+    {
+        return LLUUID::null;
+    }
+    return avatar->getID();
+}
+
+void handle_quiet_mute_selected_avatar()
+{
+    const LLUUID id = get_quiet_mute_target();
+    if (id.notNull())
+    {
+        FSAvatarMuteList::toggle(id);
+    }
+}
+
+bool check_quiet_mute_selected_avatar()
+{
+    return FSAvatarMuteList::isMutedAgent(get_quiet_mute_target());
+}
+
+bool enable_quiet_mute_selected_avatar()
+{
+    return get_quiet_mute_target().notNull();
+}
+// </FS>
 
 bool enable_object_unmute()
 {
@@ -12771,6 +12805,23 @@ static void register_agent_ui_callbacks()
     global_enable.add("Agent.IsActionAllowed", boost::bind(&LLAgent::isActionAllowed, _2));
     global_enable.add("Avatar.IsMyProfileOpen", boost::bind(&LLAvatarActions::myProfileVisible));
     global_enable.add("Avatar.IsPicksTabOpen", boost::bind(&LLAvatarActions::myPicksTabVisible));
+    // <FS> Make Over Studio toolbar buttons
+    global_commit.add("FSMakeover.Apply", [](LLUICtrl*, const LLSD& param)
+        {
+            FSMakeoverStudio::ERole role;
+            if (FSMakeoverStudio::roleFromString(param.asString(), role))
+            {
+                FSMakeoverStudio::instance().applyRole(role);
+            }
+        });
+    global_enable.add("FSMakeover.HasRole", [](LLUICtrl*, const LLSD& param)
+        {
+            FSMakeoverStudio::ERole role;
+            return FSMakeoverStudio::roleFromString(param.asString(), role) && FSMakeoverStudio::instance().hasRole(role);
+        });
+    global_commit.add("FSMakeover.Reset", [](LLUICtrl*, const LLSD&) { FSMakeoverStudio::instance().resetOutfit(); });
+    global_enable.add("FSMakeover.CanReset", [](LLUICtrl*, const LLSD&) { return FSMakeoverStudio::instance().canReset(); });
+    // </FS>
 }
 
 // <FS:Ansariel> For web browser toolbar button
@@ -13641,6 +13692,11 @@ void initialize_menus()
     enable.add("Avatar.EnableMute", boost::bind(&enable_object_mute));
     enable.add("Object.EnableMute", boost::bind(&enable_object_mute));
     enable.add("Object.EnableUnmute", boost::bind(&enable_object_unmute));
+    // <FS> Quiet mute
+    commit.add("Avatar.QuietMute", boost::bind(&handle_quiet_mute_selected_avatar));
+    enable.add("Avatar.CheckQuietMute", boost::bind(&check_quiet_mute_selected_avatar));
+    enable.add("Avatar.EnableQuietMute", boost::bind(&enable_quiet_mute_selected_avatar));
+    // </FS>
     enable.add("Object.EnableBuy", boost::bind(&enable_buy_object));
     commit.add("Object.ZoomIn", boost::bind(&handle_look_at_selection, "zoom"));
     enable.add("Object.EnableScriptInfo", boost::bind(&enable_script_info));    // <FS:CR>

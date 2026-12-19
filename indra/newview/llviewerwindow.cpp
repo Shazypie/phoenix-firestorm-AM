@@ -116,6 +116,7 @@
 #include "llfloaterpreference.h"
 #include "llfloatersnapshot.h"
 #include "llfloatertools.h"
+#include "llpanelcontents.h" // <FS/> Files dragged onto the Contents tab
 #include "llfloaterworldmap.h"
 #include "llfocusmgr.h"
 #include "llfontfreetype.h"
@@ -1424,6 +1425,57 @@ bool LLViewerWindow::handleMiddleMouseDown(LLWindow *window,  LLCoordGL pos, MAS
 LLWindowCallbacks::DragNDropResult LLViewerWindow::handleDragNDrop( LLWindow *window, LLCoordGL pos, MASK mask, LLWindowCallbacks::DragNDropAction action, std::string data)
 {
     LLWindowCallbacks::DragNDropResult result = LLWindowCallbacks::DND_NONE;
+
+    // <FS> Files dragged from the computer onto the Contents tab of the build floater
+    const std::string files_prefix(LLWindowCallbacks::DND_FILES_PREFIX);
+    if (data.compare(0, files_prefix.size(), files_prefix) == 0)
+    {
+        if (action == LLWindowCallbacks::DNDA_STOP_TRACKING)
+        {
+            return LLWindowCallbacks::DND_NONE;
+        }
+
+        LLPanelContents* contents = gFloaterTools ? gFloaterTools->mPanelContents : nullptr;
+        if (!contents || !gFloaterTools->getVisible() || !contents->isInVisibleChain())
+        {
+            return LLWindowCallbacks::DND_NONE;
+        }
+
+        const S32 x = ll_round((F32)pos.mX / mDisplayScale.mV[VX]);
+        const S32 y = ll_round((F32)pos.mY / mDisplayScale.mV[VY]);
+        if (!contents->calcScreenRect().pointInRect(x, y))
+        {
+            return LLWindowCallbacks::DND_NONE;
+        }
+
+        std::vector<std::string> files;
+        size_t start = files_prefix.size();
+        while (start < data.size())
+        {
+            size_t end = data.find('\n', start);
+            if (end == std::string::npos)
+            {
+                end = data.size();
+            }
+            if (end > start)
+            {
+                files.push_back(data.substr(start, end - start));
+            }
+            start = end + 1;
+        }
+
+        const bool drop = (action == LLWindowCallbacks::DNDA_DROPPED);
+        if (contents->handleFilesDropped(files, drop))
+        {
+            if (drop)
+            {
+                gFloaterTools->setFocus(true);
+            }
+            return LLWindowCallbacks::DND_COPY;
+        }
+        return LLWindowCallbacks::DND_NONE;
+    }
+    // </FS>
 
     const bool prim_media_dnd_enabled = gSavedSettings.getBOOL("PrimMediaDragNDrop");
     const bool slurl_dnd_enabled = gSavedSettings.getBOOL("SLURLDragNDrop");

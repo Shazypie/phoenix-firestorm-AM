@@ -38,13 +38,17 @@
 #include "llevents.h"
 #include "llfile.h"
 #include "llfloaterperms.h"
+#include "llinventorydefines.h"
 #include "llinventorymodel.h"
+#include "llmaterialeditor.h"
 #include "llnotecard.h"
 #include "llnotificationsutil.h"
 #include "llpermissions.h"
 #include "llsdutil.h"
 #include "llselectmgr.h"
+#include "llstatusbar.h"
 #include "lltimer.h"
+#include "lltinygltfhelper.h"
 #include "llviewerassetupload.h"
 #include "llviewerassettype.h"
 #include "llviewercontrol.h"
@@ -483,17 +487,30 @@ void FSBulkUpload::createNotecardFromText(const std::string& name, const std::st
 
 namespace
 {
+    enum class ObjectUploadKind
+    {
+        TEXT,       // scripts and notecards: created in the object, then filled with the file's text
+        ASSET,      // textures, sounds and animations: uploaded to inventory, then copied into the object
+        MATERIAL    // glTF materials: uploaded to inventory, then copied into the object
+    };
+
     struct ObjectUploadFile
     {
         std::string         path;
         std::string         name;
         LLAssetType::EType  asset_type = LLAssetType::AT_NOTECARD;
         bool                lua = false;
+        ObjectUploadKind    kind = ObjectUploadKind::TEXT;
+        S32                 expected_cost = 0;
+        S32                 material_count = 0;
     };
 
-    constexpr F32 OBJECT_ITEM_CREATE_TIMEOUT = 30.f;  // seconds for the server to create the item
-    constexpr F32 OBJECT_ITEM_FIND_TIMEOUT = 15.f;    // seconds for it to show up in the object's contents
-    constexpr F32 OBJECT_UPLOAD_TIMEOUT = 90.f;       // seconds for the text to be saved (and compiled)
+    constexpr F32 OBJECT_ITEM_CREATE_TIMEOUT = 30.f;    // seconds for the server to create the item
+    constexpr F32 OBJECT_ITEM_FIND_TIMEOUT = 15.f;      // seconds for it to show up in the object's contents
+    constexpr F32 OBJECT_UPLOAD_TIMEOUT = 90.f;         // seconds for the text to be saved (and compiled)
+    constexpr F32 OBJECT_ASSET_UPLOAD_TIMEOUT = 300.f;  // seconds for a texture, sound or animation upload
+    constexpr F32 OBJECT_MATERIAL_TIMEOUT = 300.f;      // seconds for a material and its textures to upload
+    constexpr F32 OBJECT_MATERIAL_SETTLE = 20.f;        // seconds a saved material must stay unchanged
 
     std::set<LLUUID> task_item_ids(LLViewerObject* object)
     {
@@ -555,7 +572,7 @@ namespace
     }
 
     // Returns true if the text was saved into a new item in the object.
-    bool upload_file_to_object(const LLUUID& object_id, const ObjectUploadFile& file)
+    bool upload_text_to_object(const LLUUID& object_id, const ObjectUploadFile& file)
     {
         std::string text;
         if (!read_text_file(file.path, text))
@@ -719,12 +736,220 @@ namespace
         return true;
     }
 
+    // Puts a copy of an inventory item into the object's contents, as dragging it there does.
+    bool copy_item_to_object(const LLUUID& object_id, const LLUUID& item_id, const std::string& name)
+    {
+        LLViewerObject* object = gObjectList.findObject(object_id);
+        if (!object || !object->getRegion())
+        {
+            notify_text_failure(name, "the object is no longer in view; the upload is in your inventory");
+            return false;
+        }
+        LLViewerInventoryItem* item = gInventory.getItem(item_id);
+        if (!item)
+        {
+            notify_text_failure(name, "the uploaded item was not found in your inventory");
+            return false;
+        }
+        if (!item->getPermissions().allowCopyBy(gAgent.getID()))
+        {
+            notify_text_failure(name, "the uploaded item cannot be copied; it is still in your inventory");
+            return false;
+        }
+        LLPointer<LLViewerInventoryItem> new_item = new LLViewerInventoryItem(item);
+        new_item->setCreationDate(time_corrected());
+        object->updateInventory(new_item, TASK_INVENTORY_ITEM_KEY, true);
+        return true;
+    }
+
+    // An ordinary paid upload to inventory that also tells a coroutine when it has
+    // finished or failed, so the new item can then be copied into the object.
+    class FSObjectAssetUploadInfo : public LLNewFileResourceUploadInfo
+    {
+    public:
+        FSObjectAssetUploadInfo(const ObjectUploadFile& file, const std::string& pump_name)
+        :   LLNewFileResourceUploadInfo(file.path, file.name, file.name, 0,
+                                        LLFolderType::FT_NONE, LLInventoryType::IT_NONE,
+                                        LLFloaterPerms::getNextOwnerPerms("Uploads"),
+                                        LLFloaterPerms::getGroupPerms("Uploads"),
+                                        LLFloaterPerms::getEveryonePerms("Uploads"),
+                                        file.expected_cost, LLUUID::null, false),
+            mPumpName(pump_name)
+        {
+        }
+
+        LLUUID finishUpload(LLSD& result) override
+        {
+            const LLUUID item_id = LLNewFileResourceUploadInfo::finishUpload(result);
+            LLEventPumps::instance().obtain(mPumpName).post(LLSD().with("item_id", item_id));
+            return item_id;
+        }
+
+        bool failedUpload(LLSD& result, std::string& reason) override
+        {
+            LLEventPumps::instance().obtain(mPumpName).post(LLSD().with("failed", reason));
+            return false; // the uploader has already said why it failed
+        }
+
+    private:
+        std::string mPumpName;
+    };
+
+    bool upload_asset_to_object(const LLUUID& object_id, const ObjectUploadFile& file)
+    {
+        const std::string url = gAgent.getRegionCapability("NewFileAgentInventory");
+        if (url.empty())
+        {
+            notify_text_failure(file.name, "this region does not accept uploads");
+            return false;
+        }
+
+        LLEventMailDrop pump("FSObjectUploadAsset." + LLUUID::generateNewID().asString(), true);
+        LLResourceUploadInfo::ptr_t upload_info = std::make_shared<FSObjectAssetUploadInfo>(file, pump.getName());
+        LLViewerAssetUpload::EnqueueInventoryUpload(url, upload_info);
+
+        const LLSD result = llcoro::suspendUntilEventOnWithTimeout(pump, OBJECT_ASSET_UPLOAD_TIMEOUT,
+                                                                   LLSD().with("timeout", true));
+        if (result.has("timeout"))
+        {
+            notify_text_failure(file.name, "the upload did not finish in time; look for it in your inventory");
+            return false;
+        }
+        if (result.has("failed"))
+        {
+            return false; // already reported by the uploader
+        }
+        const LLUUID item_id = result["item_id"].asUUID();
+        if (item_id.isNull())
+        {
+            notify_text_failure(file.name, "the server did not return the new item");
+            return false;
+        }
+        return copy_item_to_object(object_id, item_id, file.name);
+    }
+
+    std::set<LLUUID> material_items_in(const LLUUID& folder_id)
+    {
+        std::set<LLUUID> ids;
+        LLInventoryModel::cat_array_t* cats = nullptr;
+        LLInventoryModel::item_array_t* items = nullptr;
+        gInventory.getDirectDescendentsOf(folder_id, cats, items);
+        if (items)
+        {
+            for (const LLPointer<LLViewerInventoryItem>& item : *items)
+            {
+                if (item && item->getType() == LLAssetType::AT_MATERIAL)
+                {
+                    ids.insert(item->getUUID());
+                }
+            }
+        }
+        return ids;
+    }
+
+    // Uploads every material in a glTF file through the material editor, as bulk upload
+    // does, waits for the new materials to be saved, then copies them into the object.
+    bool upload_material_to_object(const LLUUID& object_id, const ObjectUploadFile& file)
+    {
+        if (!LLMaterialEditor::capabilitiesAvailable())
+        {
+            notify_text_failure(file.name, "this region does not accept material uploads");
+            return false;
+        }
+        tinygltf::Model model;
+        if (!LLTinyGLTFHelper::loadModel(file.path, model) || model.materials.empty())
+        {
+            notify_text_failure(file.name, "the file has no materials that can be read");
+            return false;
+        }
+
+        const LLUUID folder_id = gInventory.findUserDefinedCategoryUUIDForType(LLFolderType::FT_MATERIAL);
+        const std::set<LLUUID> before = material_items_in(folder_id);
+        const size_t expected = model.materials.size();
+        for (S32 i = 0; i < (S32)expected; ++i)
+        {
+            LLMaterialEditor::uploadMaterialFromModel(file.path, model, i, folder_id);
+        }
+
+        // A new material item is created first and its data is saved into it afterwards,
+        // which changes its asset ID. Treat it as saved once the ID has changed, or once
+        // it has stayed the same, and not null, for a while.
+        struct Seen
+        {
+            LLUUID  first_asset;
+            F32     first_seen = 0.f;
+            bool    saved = false;
+        };
+        std::map<LLUUID, Seen> seen;
+        LLTimer timer;
+        size_t saved_count = 0;
+        while (timer.getElapsedTimeF32() < OBJECT_MATERIAL_TIMEOUT && saved_count < expected)
+        {
+            llcoro::suspendUntilTimeout(0.5f);
+            const F32 now = timer.getElapsedTimeF32();
+            for (const LLUUID& id : material_items_in(folder_id))
+            {
+                if (before.count(id))
+                {
+                    continue;
+                }
+                const LLViewerInventoryItem* item = gInventory.getItem(id);
+                if (!item)
+                {
+                    continue;
+                }
+                auto it = seen.find(id);
+                if (it == seen.end())
+                {
+                    Seen entry;
+                    entry.first_asset = item->getAssetUUID();
+                    entry.first_seen = now;
+                    it = seen.emplace(id, entry).first;
+                }
+                Seen& entry = it->second;
+                if (entry.saved)
+                {
+                    continue;
+                }
+                const LLUUID asset = item->getAssetUUID();
+                if ((asset.notNull() && asset != entry.first_asset)
+                    || (asset.notNull() && now - entry.first_seen > OBJECT_MATERIAL_SETTLE))
+                {
+                    entry.saved = true;
+                    ++saved_count;
+                }
+            }
+        }
+
+        size_t copied = 0;
+        for (const auto& [id, entry] : seen)
+        {
+            if (entry.saved && copy_item_to_object(object_id, id, file.name))
+            {
+                ++copied;
+            }
+        }
+        if (copied < expected)
+        {
+            notify_text_failure(file.name, llformat("only %d of %d materials reached the object; the rest may still be in your Materials folder",
+                                                    (S32)copied, (S32)expected));
+        }
+        return copied == expected;
+    }
+
     void upload_files_to_object_coro(LLUUID object_id, std::string object_name, std::vector<ObjectUploadFile> files)
     {
         S32 done = 0;
         for (const ObjectUploadFile& file : files)
         {
-            if (upload_file_to_object(object_id, file))
+            bool ok = false;
+            switch (file.kind)
+            {
+                case ObjectUploadKind::TEXT:     ok = upload_text_to_object(object_id, file); break;
+                case ObjectUploadKind::ASSET:    ok = upload_asset_to_object(object_id, file); break;
+                case ObjectUploadKind::MATERIAL: ok = upload_material_to_object(object_id, file); break;
+            }
+            if (ok)
             {
                 ++done;
             }
@@ -736,6 +961,179 @@ namespace
         args["OBJECT"] = object_name;
         LLNotificationsUtil::add("FSObjectUploadDone", args);
     }
+
+    S32 expected_cost_of(const std::string& path)
+    {
+        S32 cost = 0, count = 0, bvh = 0, textures_2k = 0;
+        get_bulk_upload_expected_cost({ path }, true, cost, count, bvh, textures_2k);
+        return cost;
+    }
+
+    // Sorts the files into what can go into an object; the rest are listed in skipped.
+    std::vector<ObjectUploadFile> classify_object_files(const std::vector<std::string>& filenames, bool allow_lua,
+                                                        std::string& skipped)
+    {
+        std::vector<ObjectUploadFile> files;
+        for (const std::string& filename : filenames)
+        {
+            ObjectUploadFile file;
+            file.path = filename;
+            file.name = gDirUtilp->getBaseFileName(filename, true);
+            LLInventoryObject::correctInventoryName(file.name);
+            const std::string shown_name = gDirUtilp->getBaseFileName(filename);
+
+            const std::string ext = lowercase_extension(gDirUtilp->getExtension(filename));
+            LLAssetType::EType asset_type;
+            U32 codec;
+            if (ext == "lua" || ext == "luau")
+            {
+                if (!allow_lua)
+                {
+                    skipped += shown_name + " (this region does not run Lua scripts)\n";
+                    continue;
+                }
+                file.asset_type = LLAssetType::AT_LSL_TEXT;
+                file.lua = true;
+            }
+            else if (FSBulkUpload::getTextAssetType(ext, file.asset_type))
+            {
+                // script or notecard
+            }
+            else if (ext == "gltf" || ext == "glb")
+            {
+                tinygltf::Model model;
+                if (!LLTinyGLTFHelper::loadModel(filename, model) || model.materials.empty())
+                {
+                    skipped += shown_name + " (no materials could be read from it)\n";
+                    continue;
+                }
+                file.kind = ObjectUploadKind::MATERIAL;
+                file.asset_type = LLAssetType::AT_MATERIAL;
+                file.material_count = (S32)model.materials.size();
+                file.expected_cost = expected_cost_of(filename);
+            }
+            else if (ext == "bvh")
+            {
+                skipped += shown_name + " (BVH animations need the animation preview: use Upload > Animation, then drag it into Contents)\n";
+                continue;
+            }
+            else if (LLResourceUploadInfo::findAssetTypeAndCodecOfExtension(ext, asset_type, codec)
+                     && (asset_type == LLAssetType::AT_TEXTURE || asset_type == LLAssetType::AT_SOUND
+                         || asset_type == LLAssetType::AT_ANIMATION))
+            {
+                file.kind = ObjectUploadKind::ASSET;
+                file.asset_type = asset_type;
+                file.expected_cost = expected_cost_of(filename);
+            }
+            else
+            {
+                skipped += shown_name + "\n";
+                continue;
+            }
+
+            if (file.name.empty())
+            {
+                file.name = file.asset_type == LLAssetType::AT_LSL_TEXT ? "New Script" : "New Item";
+            }
+            files.push_back(file);
+        }
+        return files;
+    }
+}
+
+bool FSBulkUpload::isObjectUploadFile(const std::string& filename)
+{
+    const std::string ext = lowercase_extension(gDirUtilp->getExtension(filename));
+    if (ext.empty() || ext == "bvh")
+    {
+        return false;
+    }
+    LLAssetType::EType asset_type;
+    U32 codec;
+    return ext == "lua" || ext == "luau" || ext == "gltf" || ext == "glb"
+        || getTextAssetType(ext, asset_type)
+        || (LLResourceUploadInfo::findAssetTypeAndCodecOfExtension(ext, asset_type, codec)
+            && (asset_type == LLAssetType::AT_TEXTURE || asset_type == LLAssetType::AT_SOUND
+                || asset_type == LLAssetType::AT_ANIMATION));
+}
+
+void FSBulkUpload::uploadFilesToObject(const LLUUID& object_id, const std::vector<std::string>& filenames, bool allow_lua)
+{
+    std::string skipped;
+    const std::vector<ObjectUploadFile> files = classify_object_files(filenames, allow_lua, skipped);
+    if (!skipped.empty())
+    {
+        LLSD args;
+        args["FILES"] = skipped;
+        LLNotificationsUtil::add("FSObjectUploadUnsupported", args);
+    }
+    if (files.empty())
+    {
+        return;
+    }
+
+    LLViewerObject* object = gObjectList.findObject(object_id);
+    if (!object)
+    {
+        LLNotificationsUtil::add("FSObjectUploadNoObject");
+        return;
+    }
+    std::string object_name;
+    if (LLSelectNode* node = LLSelectMgr::getInstance()->getSelection()->findNode(object))
+    {
+        object_name = node->mName;
+    }
+    if (object_name.empty())
+    {
+        object_name = "the selected object";
+    }
+
+    // One file at a time, so each new item can be told apart from the next.
+    auto start = [object_id, object_name, files]()
+    {
+        LLCoros::instance().launch("FSBulkUpload::uploadToObject",
+            [object_id, object_name, files]() { upload_files_to_object_coro(object_id, object_name, files); });
+    };
+
+    S32 total_cost = 0;
+    S32 paid_count = 0;
+    for (const ObjectUploadFile& file : files)
+    {
+        if (file.kind != ObjectUploadKind::TEXT)
+        {
+            total_cost += file.expected_cost;
+            paid_count += file.kind == ObjectUploadKind::MATERIAL ? file.material_count : 1;
+        }
+    }
+    if (paid_count == 0)
+    {
+        start(); // scripts and notecards are free
+        return;
+    }
+
+    // Same checks as bulk upload: enough L$, and a confirmation of the cost.
+    const S32 balance = gStatusBar ? gStatusBar->getBalance() : 0;
+    if (gStatusBar && total_cost > balance)
+    {
+        LLSD args;
+        args["COST"] = total_cost;
+        args["COUNT"] = paid_count;
+        args["BALANCE"] = balance;
+        LLNotificationsUtil::add("NotEnoughMoneyForBulkUpload", args);
+        return;
+    }
+    LLSD args;
+    args["COUNT"] = paid_count;
+    args["COST"] = total_cost;
+    args["OBJECT"] = object_name;
+    LLNotificationsUtil::add("FSObjectUploadConfirmCost", args, LLSD(),
+        [start](const LLSD& notification, const LLSD& response)
+        {
+            if (LLNotificationsUtil::getSelectedOption(notification, response) == 0)
+            {
+                start();
+            }
+        });
 }
 
 void FSBulkUpload::pickAndUploadToObject(const LLUUID& object_id, bool allow_lua)
@@ -749,68 +1147,7 @@ void FSBulkUpload::pickAndUploadToObject(const LLUUID& object_id, bool allow_lua
     LLFilePickerReplyThread::startPicker(
         [object_id, allow_lua](const std::vector<std::string>& filenames, LLFilePicker::ELoadFilter, LLFilePicker::ESaveFilter)
         {
-            std::vector<ObjectUploadFile> files;
-            std::string skipped;
-            for (const std::string& filename : filenames)
-            {
-                ObjectUploadFile file;
-                file.path = filename;
-                file.name = gDirUtilp->getBaseFileName(filename, true);
-                LLInventoryObject::correctInventoryName(file.name);
-
-                const std::string ext = lowercase_extension(gDirUtilp->getExtension(filename));
-                if (ext == "lua" || ext == "luau")
-                {
-                    if (!allow_lua)
-                    {
-                        skipped += gDirUtilp->getBaseFileName(filename) + " (this region does not run Lua scripts)\n";
-                        continue;
-                    }
-                    file.asset_type = LLAssetType::AT_LSL_TEXT;
-                    file.lua = true;
-                }
-                else if (!getTextAssetType(ext, file.asset_type))
-                {
-                    skipped += gDirUtilp->getBaseFileName(filename) + "\n";
-                    continue;
-                }
-                if (file.name.empty())
-                {
-                    file.name = file.asset_type == LLAssetType::AT_LSL_TEXT ? "New Script" : "New Note";
-                }
-                files.push_back(file);
-            }
-
-            if (!skipped.empty())
-            {
-                LLSD args;
-                args["FILES"] = skipped;
-                LLNotificationsUtil::add("FSObjectUploadUnsupported", args);
-            }
-            if (files.empty())
-            {
-                return;
-            }
-
-            LLViewerObject* object = gObjectList.findObject(object_id);
-            if (!object)
-            {
-                LLNotificationsUtil::add("FSObjectUploadNoObject");
-                return;
-            }
-            std::string object_name;
-            if (LLSelectNode* node = LLSelectMgr::getInstance()->getSelection()->findNode(object))
-            {
-                object_name = node->mName;
-            }
-            if (object_name.empty())
-            {
-                object_name = "the selected object";
-            }
-
-            // One file at a time, so each new item can be told apart from the next.
-            LLCoros::instance().launch("FSBulkUpload::uploadToObject",
-                [object_id, object_name, files]() { upload_files_to_object_coro(object_id, object_name, files); });
+            uploadFilesToObject(object_id, filenames, allow_lua);
         },
         LLFilePicker::FFLOAD_ALL, true);
 }

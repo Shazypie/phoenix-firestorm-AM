@@ -29,6 +29,7 @@
 
 #include "fsnamelistavatarmenu.h"
 
+#include "fsavatarmutelist.h"
 #include "fsradar.h"
 #include "llagent.h"
 #include "llavataractions.h"
@@ -60,12 +61,15 @@ LLContextMenu* FSNameListAvatarMenu::createMenu()
         registrar.add("Namelist.TrackAvatar",                   boost::bind(&FSNameListAvatarMenu::onTrackAvatarMenuItemClick,  this));
         registrar.add("Namelist.RemoveFriend",                  boost::bind(&LLAvatarActions::removeFriendDialog,               id));
         registrar.add("Namelist.BlockAvatar",                   boost::bind(&LLAvatarActions::toggleBlock,                      id));
+        registrar.add("Namelist.QuietMute",                     boost::bind(&FSAvatarMuteList::toggle,                          id));
         registrar.add("Namelist.CopyLabel",                     boost::bind(&FSNameListAvatarMenu::copyNameToClipboard,         this, id));
         registrar.add("Namelist.CopyUrl",                       boost::bind(&FSNameListAvatarMenu::copySLURLToClipboard,        this, id));
 
         enable_registrar.add("Namelist.EnableItem",             boost::bind(&FSNameListAvatarMenu::enableContextMenuItem,       this, _2));
         enable_registrar.add("Namelist.EnableZoomIn",           boost::bind(&LLAvatarActions::canZoomIn,                        id));
         enable_registrar.add("Namelist.CheckIsAgentBlocked",    boost::bind(&LLAvatarActions::isBlocked,                        id));
+        enable_registrar.add("Namelist.CheckIsQuietMuted",      boost::bind(&FSAvatarMuteList::isMutedAgent,                    id));
+        enable_registrar.add("Namelist.CanQuietMute",           boost::bind(&FSAvatarMuteList::canMute,                         id));
 
         return createFromFile("menu_fs_namelist_avatar.xml");
     }

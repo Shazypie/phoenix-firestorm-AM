@@ -159,5 +159,21 @@
          function="Calllog.Enable"
          parameter="can_block" />
     </menu_item_check>
+    <!-- <FS> Quiet mute -->
+    <menu_item_check
+     label="Mute"
+     layout="topleft"
+     name="quiet_mute">
+        <menu_item_check.on_click
+         function="Calllog.Action"
+         parameter="quiet_mute"/>
+        <menu_item_check.on_check
+         function="Calllog.Check"
+         parameter="is_quiet_muted" />
+        <menu_item_check.on_enable
+         function="Calllog.Enable"
+         parameter="can_quiet_mute" />
+    </menu_item_check>
+    <!-- </FS> -->
 
 </toggleable_menu>

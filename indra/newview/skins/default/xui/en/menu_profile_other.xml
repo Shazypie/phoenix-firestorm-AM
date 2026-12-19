@@ -137,6 +137,22 @@
      function="Profile.EnableItem"
      parameter="toggle_block_agent"/>
   </menu_item_check>
+  <!-- <FS> Quiet mute -->
+  <menu_item_check
+   label="Mute"
+   layout="topleft"
+   name="quiet_mute">
+    <menu_item_check.on_click
+     function="Profile.Commit"
+     parameter="toggle_quiet_mute"/>
+    <menu_item_check.on_check
+     function="Profile.CheckItem"
+     parameter="toggle_quiet_mute"/>
+    <menu_item_check.on_enable
+     function="Profile.EnableItem"
+     parameter="toggle_quiet_mute"/>
+  </menu_item_check>
+  <!-- </FS> -->
   <menu_item_separator name="separator_group_bans">
     <menu_item_separator.on_visible
      function="Profile.EnableItem"

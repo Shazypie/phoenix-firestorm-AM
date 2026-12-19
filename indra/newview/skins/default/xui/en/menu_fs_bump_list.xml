@@ -54,6 +54,19 @@
 			function="BumpList.Enable"
 			parameter="can_block"/>
 	</menu_item_check>
+	<menu_item_check
+		label="Mute"
+		name="quiet_mute">
+		<menu_item_check.on_click
+			function="BumpList.Action"
+			parameter="quiet_mute"/>
+		<menu_item_check.on_check
+			function="BumpList.Enable"
+			parameter="is_quiet_muted"/>
+		<menu_item_check.on_enable
+			function="BumpList.Enable"
+			parameter="can_quiet_mute"/>
+	</menu_item_check>
 	<menu_item_call
 		label="Report"
 		name="report">

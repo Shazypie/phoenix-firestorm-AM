@@ -110,6 +110,15 @@
 			function="Avatar.EnableItem"
 			parameter="can_block" />
 	</menu_item_check>
+	<menu_item_check
+		label="Mute"
+		layout="topleft"
+		name="quiet_mute">
+		<menu_item_check.on_click
+			function="Avatar.QuietMute" />
+		<menu_item_check.on_check
+			function="Avatar.IsQuietMuted" />
+	</menu_item_check>
 	<menu_item_separator name="group_ban_separator">
 		<menu_item_separator.on_visible
 			function="Avatar.EnableItem"

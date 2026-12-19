@@ -44,6 +44,7 @@
 #include "llviewerobjectlist.h"
 
 #include "llavatarnamecache.h"
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
 #include "fsradar.h"
 #include "fsscrolllistctrl.h"
 #include "llclipboard.h"
@@ -371,6 +372,12 @@ void FSBumpListMenu::onContextMenuItemClick(const LLSD& userdata)
     {
         LLAvatarActions::toggleBlock(mUUIDs.front());
     }
+    // <FS> Quiet mute
+    else if (item == "quiet_mute")
+    {
+        FSAvatarMuteList::toggle(mUUIDs.front());
+    }
+    // </FS>
     else if (item == "report")
     {
         LLAvatarActions::report(mUUIDs.front());
@@ -441,6 +448,16 @@ bool FSBumpListMenu::onContextMenuItemEnable(const LLSD& userdata)
             return false;
         }
     }
+    // <FS> Quiet mute
+    else if (item == "can_quiet_mute")
+    {
+        return (!gMeanCollisionList.empty() && mUUIDs.size() == 1 && FSAvatarMuteList::canMute(mUUIDs.front()));
+    }
+    else if (item == "is_quiet_muted")
+    {
+        return (mUUIDs.size() == 1 && FSAvatarMuteList::isMutedAgent(mUUIDs.front()));
+    }
+    // </FS>
     else if (item == "can_report")
     {
         return (!gMeanCollisionList.empty() && mUUIDs.size() == 1);

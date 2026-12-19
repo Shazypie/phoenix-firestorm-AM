@@ -288,6 +288,28 @@
            is_running_function="CheckControl"
            is_running_parameters="FSDisableWorldRendering"
            />
+  <!-- <FS> Make Over Studio quick outfit swaps -->
+  <command name="fs_my_body"
+           available_in_toybox="true"
+           icon="Command_MyBody_Icon"
+           label_ref="Command_MyBody_Label"
+           tooltip_ref="Command_MyBody_Tooltip"
+           execute_function="FSMakeover.Apply"
+           execute_parameters="my_body"
+           is_enabled_function="FSMakeover.HasRole"
+           is_enabled_parameters="my_body"
+           />
+  <command name="fs_outfit_base"
+           available_in_toybox="true"
+           icon="Command_OutfitBase_Icon"
+           label_ref="Command_OutfitBase_Label"
+           tooltip_ref="Command_OutfitBase_Tooltip"
+           execute_function="FSMakeover.Apply"
+           execute_parameters="outfit_base"
+           is_enabled_function="FSMakeover.HasRole"
+           is_enabled_parameters="outfit_base"
+           />
+  <!-- </FS> -->
   <command name="derender_animated_objects"
            available_in_toybox="false"
            icon="derender_animated_objects"

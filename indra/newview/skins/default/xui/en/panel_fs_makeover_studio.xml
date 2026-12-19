@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<panel
+ background_visible="false"
+ follows="all"
+ height="520"
+ layout="topleft"
+ left="0"
+ name="makeover_studio"
+ top="0"
+ width="320">
+  <panel.string name="role_my_body">MY BODY</panel.string>
+  <panel.string name="role_outfit_base">OUTFIT BASE</panel.string>
+  <panel.string name="no_presets">No presets yet. Compose a look below and save it.</panel.string>
+  <panel.string name="status_editing">Editing "[NAME]". Change the list, then Save Preset to update it.</panel.string>
+  <panel.string name="confirm_delete">Delete the preset "[NAME]"? Its folder goes to Trash; the items themselves are not touched.</panel.string>
+  <panel.string name="kind_attachment_on">Attachment ([POINT])</panel.string>
+  <panel.string name="kind_attachment">Attachment</panel.string>
+  <panel.string name="kind_gesture">Gesture</panel.string>
+  <panel.string name="status_added_worn">Added everything you are wearing. Untick or remove what the look should not include.</panel.string>
+  <panel.string name="status_compose_hint">Add Worn, or drag skins, shapes, eyes, mesh, tattoos, attachments or folders from your inventory onto the list.</panel.string>
+  <panel.string name="status_need_name">Type a name for the preset first.</panel.string>
+  <panel.string name="confirm_overwrite">A preset called "[NAME]" already exists. Replace it with this list?</panel.string>
+  <panel.string name="status_nothing_ticked">Tick at least one item to include in the preset.</panel.string>
+  <panel.string name="status_saving">Saving preset...</panel.string>
+  <panel.string name="status_saved">Saved "[NAME]".</panel.string>
+  <panel.string name="status_save_failed">Could not save "[NAME]". Try again in a moment.</panel.string>
+  <panel.string name="drop_refused">Only wearables, attachments, gestures and folders from your own inventory can be added.</panel.string>
+
+  <text
+   follows="left|top|right"
+   font="SansSerifBold"
+   height="16"
+   layout="topleft"
+   left="6"
+   name="presets_label"
+   top="4"
+   width="300">
+    Body Look Presets
+  </text>
+  <scroll_list
+   column_padding="0"
+   commit_on_selection_change="true"
+   draw_heading="true"
+   follows="left|top|right"
+   height="128"
+   layout="topleft"
+   left="4"
+   multi_select="false"
+   name="preset_list"
+   right="-4"
+   tool_tip="Your saved looks. Double-click one to replace your current outfit with it."
+   top="22">
+    <scroll_list.columns label="Preset" name="name" relative_width="0.56" />
+    <scroll_list.columns label="Set as" name="role" relative_width="0.30" />
+    <scroll_list.columns label="Items" name="count" relative_width="0.14" />
+  </scroll_list>
+  <check_box
+   follows="left|top"
+   height="16"
+   label="MY BODY"
+   layout="topleft"
+   left="6"
+   name="my_body_check"
+   tool_tip="Use the selected preset for the My Body button. Only one preset can be My Body at a time."
+   top="154"
+   width="110" />
+  <check_box
+   follows="left|top"
+   height="16"
+   label="OUTFIT BASE"
+   layout="topleft"
+   left_pad="8"
+   name="outfit_base_check"
+   tool_tip="Use the selected preset for the Outfit Base button. Only one preset can be Outfit Base at a time."
+   top="154"
+   width="130" />
+  <button
+   follows="left|top"
+   height="22"
+   label="Replace Current Outfit"
+   layout="topleft"
+   left="4"
+   name="replace_btn"
+   tool_tip="Take off your current outfit and wear the selected preset. The outfit you had on can be brought back with Reset."
+   top="176"
+   width="160" />
+  <button
+   follows="left|top"
+   height="22"
+   label="Edit"
+   layout="topleft"
+   left_pad="4"
+   name="edit_btn"
+   tool_tip="Load the selected preset into the list below so you can change it."
+   width="70" />
+  <button
+   follows="left|top"
+   height="22"
+   label="Delete"
+   layout="topleft"
+   left_pad="4"
+   name="delete_btn"
+   tool_tip="Delete the selected preset."
+   width="70" />
+
+  <text
+   follows="left|top|right"
+   font="SansSerifBold"
+   height="16"
+   layout="topleft"
+   left="6"
+   name="compose_label"
+   top="208"
+   width="300">
+    Compose a Body Look
+  </text>
+  <button
+   follows="left|top"
+   height="22"
+   label="Add Worn"
+   layout="topleft"
+   left="4"
+   name="add_worn_btn"
+   tool_tip="Add everything you are wearing now: body parts, clothing, attachments and active gestures."
+   top="226"
+   width="100" />
+  <button
+   follows="left|top"
+   height="22"
+   label="Remove"
+   layout="topleft"
+   left_pad="4"
+   name="remove_btn"
+   tool_tip="Remove the selected rows from the list."
+   width="100" />
+  <button
+   follows="left|top"
+   height="22"
+   label="Clear"
+   layout="topleft"
+   left_pad="4"
+   name="clear_btn"
+   tool_tip="Empty the list and the name to start a new look."
+   width="100" />
+  <scroll_list
+   column_padding="0"
+   draw_heading="true"
+   follows="all"
+   height="196"
+   layout="topleft"
+   left="4"
+   multi_select="true"
+   name="composer_list"
+   right="-4"
+   tool_tip="Ticked items go into the preset. Drag items or folders here from your inventory."
+   top="252">
+    <scroll_list.columns label="" name="include" width="22" />
+    <scroll_list.columns label="Item" name="name" relative_width="0.60" />
+    <scroll_list.columns label="Kind" name="kind" relative_width="0.32" />
+  </scroll_list>
+  <text
+   follows="left|right|bottom"
+   height="30"
+   layout="topleft"
+   left="6"
+   name="status_text"
+   right="-6"
+   top_pad="4"
+   word_wrap="true">
+    Add Worn, or drag skins, shapes, eyes, mesh, tattoos, attachments or folders from your inventory onto the list.
+  </text>
+  <line_editor
+   follows="left|right|bottom"
+   height="22"
+   label="Preset name"
+   layout="topleft"
+   left="4"
+   max_length_bytes="63"
+   name="preset_name"
+   right="-108"
+   top_pad="4" />
+  <button
+   follows="right|bottom"
+   height="22"
+   label="Save Preset"
+   layout="topleft"
+   left_pad="4"
+   name="save_btn"
+   tool_tip="Save the ticked items as a preset with this name."
+   width="100" />
+</panel>

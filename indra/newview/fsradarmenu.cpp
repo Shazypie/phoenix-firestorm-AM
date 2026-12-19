@@ -31,6 +31,7 @@
 #include "llmenugl.h"
 
 #include "fsradarmenu.h"
+#include "fsavatarmutelist.h"
 #include "fsavatarrenderpersistence.h"
 
 // newview
@@ -76,7 +77,8 @@ LLContextMenu* FSRadarMenu::createMenu()
         registrar.add("Avatar.Share",                           boost::bind(&LLAvatarActions::share,                        id));
         registrar.add("Avatar.Pay",                             boost::bind(&LLAvatarActions::pay,                          id));
         registrar.add("Avatar.BlockUnblock",                    boost::bind(&LLAvatarActions::toggleBlock,                  id));
-        registrar.add("Avatar.ZoomIn",                          boost::bind(&LLAvatarActions::zoomIn,                       id));
+        registrar.add("Avatar.QuietMute",                       boost::bind(&FSAvatarMuteList::toggle,                      id));
+        registrar.add("Avatar.ZoomIn",                         boost::bind(&LLAvatarActions::zoomIn,                       id));
         registrar.add("Avatar.Report",                          boost::bind(&LLAvatarActions::report,                       id));
         registrar.add("Avatar.Eject",                           boost::bind(&LLAvatarActions::landEject,                    id));
         registrar.add("Avatar.Freeze",                          boost::bind(&LLAvatarActions::landFreeze,                   id));
@@ -97,6 +99,7 @@ LLContextMenu* FSRadarMenu::createMenu()
 
         enable_registrar.add("Avatar.EnableItem",               boost::bind(&FSRadarMenu::enableContextMenuItem,            this, _2));
         enable_registrar.add("Avatar.CheckItem",                boost::bind(&FSRadarMenu::checkContextMenuItem,             this, _2));
+        enable_registrar.add("Avatar.IsQuietMuted",             boost::bind(&FSAvatarMuteList::isMutedAgent,                id));
         enable_registrar.add("Avatar.VisibleZoomIn",            boost::bind(&LLAvatarActions::canZoomIn,                    id));
         enable_registrar.add("Avatar.VisibleFreezeEject",       boost::bind(&LLAvatarActions::canLandFreezeOrEject,         id));
         enable_registrar.add("Avatar.VisibleKickTeleportHome",  boost::bind(&LLAvatarActions::canEstateKickOrTeleportHome,  id));

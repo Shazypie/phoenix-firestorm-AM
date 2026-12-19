@@ -242,7 +242,10 @@ bool LLLocalGLTFMaterial::loadMaterial()
                     material_name);
             }
 
-            if (!material_name.empty())
+            // <FS> A file holding a single material keeps the file name alone
+            //if (!material_name.empty())
+            if (!material_name.empty() && model.materials.size() > 1)
+            // </FS>
             {
                 mShortName = gDirUtilp->getBaseFileName(filename_lc, true) + " (" + material_name + ")";
             }

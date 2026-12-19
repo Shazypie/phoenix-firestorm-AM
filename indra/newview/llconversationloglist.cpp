@@ -34,6 +34,7 @@
 #include "llconversationloglist.h"
 #include "llconversationloglistitem.h"
 #include "llnotificationsutil.h" // <FS:TJ/>
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
 #include "llviewermenu.h"
 #include "lltrans.h"
 #include "llviewercontrol.h"    // <FS:CR>
@@ -419,6 +420,12 @@ void LLConversationLogList::onCustomAction(const LLSD& userdata)
     {
         LLAvatarActions::toggleBlock(selected_conversation_participant_id);
     }
+    // <FS> Quiet mute
+    else if ("quiet_mute" == command_name)
+    {
+        FSAvatarMuteList::toggle(selected_conversation_participant_id);
+    }
+    // </FS>
     // <FS:CR> Open conversation history externally
     else if ("chat_history_external" == command_name)
     {
@@ -499,6 +506,12 @@ bool LLConversationLogList::isActionEnabled(const LLSD& userdata)
     {
         return is_p2p && ((LLAvatarTracker::instance().isBuddyOnline(selected_id) && is_agent_mappable(selected_id)) || gAgent.isGodlike());
     }
+    // <FS> Quiet mute
+    else if ("can_quiet_mute" == command_name)
+    {
+        return is_p2p && FSAvatarMuteList::canMute(selected_id);
+    }
+    // </FS>
 
     return false;
 }
@@ -521,6 +534,12 @@ bool LLConversationLogList::isActionChecked(const LLSD& userdata)
     {
         return is_p2p && LLAvatarActions::isBlocked(selected_id);
     }
+    // <FS> Quiet mute
+    else if ("is_quiet_muted" == command_name)
+    {
+        return is_p2p && FSAvatarMuteList::isMutedAgent(selected_id);
+    }
+    // </FS>
     else if ("is_friend" == command_name)
     {
         return is_p2p && LLAvatarActions::isFriend(selected_id);
