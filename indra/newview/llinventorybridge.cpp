@@ -944,6 +944,14 @@ void LLInvFVBridge::getClipboardEntries(bool show_asset_id,
             }
         }
 
+        // <FS> UUID Fetch Report: list the UUIDs of the selected items and folders in a notecard
+        if (is_agent_inventory && !single_folder_root
+            && !gInventory.isObjectDescendentOf(mUUID, gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH)))
+        {
+            items.push_back(std::string("Fetch UUID Report"));
+        }
+        // </FS>
+
         if (obj->getIsLinkType())
         {
             items.push_back(std::string("Find Original"));

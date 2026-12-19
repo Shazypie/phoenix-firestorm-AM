@@ -34,6 +34,7 @@
 #include "llkeyboardwin32.h"
 #include "llwindowcallbacks.h"
 #include "lldragdropwin32.h"
+#include <shellapi.h> // <FS/> DragQueryFileW for files dragged from the computer
 
 class LLDragDropWin32Target:
     public IDropTarget
@@ -152,6 +153,34 @@ class LLDragDropWin32Target:
                 };
                 SetFocus( mAppWindowHandle );
             }
+            // <FS> Files dragged from the desktop or Explorer come as a file list, not as text
+            else if ( getDroppedFiles( pDataObject, mDropUrl ) )
+            {
+                mAllowDrop = true;
+                mIsSlurl = false;
+                *pdwEffect = DROPEFFECT_NONE;
+
+                LLWindowWin32 *window_imp = (LLWindowWin32 *)GetWindowLongPtr( mAppWindowHandle, GWLP_USERDATA );
+                if (NULL != window_imp)
+                {
+                    POINT pt2;
+                    pt2.x = pt.x;
+                    pt2.y = pt.y;
+                    ScreenToClient( mAppWindowHandle, &pt2 );
+
+                    LLCoordWindow cursor_coord_window( pt2.x, pt2.y );
+                    MASK mask = gKeyboard->currentMask(true);
+
+                    LLWindowCallbacks::DragNDropResult result = window_imp->completeDragNDropRequest( cursor_coord_window.convert(), mask,
+                        LLWindowCallbacks::DNDA_START_TRACKING, mDropUrl );
+                    if (result != LLWindowCallbacks::DND_NONE)
+                    {
+                        *pdwEffect = DROPEFFECT_COPY;
+                    }
+                }
+                SetFocus( mAppWindowHandle );
+            }
+            // </FS>
             else
             {
                 mAllowDrop = false;
@@ -160,6 +189,52 @@ class LLDragDropWin32Target:
 
             return S_OK;
         };
+
+        // <FS> Reads the paths of files dragged from the computer into
+        // LLWindowCallbacks::DND_FILES_PREFIX followed by one path per line.
+        static bool getDroppedFiles( IDataObject* pDataObject, std::string& out )
+        {
+            FORMATETC fmtetc = { CF_HDROP, 0, DVASPECT_CONTENT, -1, TYMED_HGLOBAL };
+            if ( S_OK != pDataObject->QueryGetData( &fmtetc ) )
+            {
+                return false;
+            }
+            STGMEDIUM stgmed;
+            if ( S_OK != pDataObject->GetData( &fmtetc, &stgmed ) )
+            {
+                return false;
+            }
+
+            std::string files;
+            HDROP hdrop = (HDROP)GlobalLock( stgmed.hGlobal );
+            if ( hdrop )
+            {
+                const UINT count = DragQueryFileW( hdrop, 0xFFFFFFFF, NULL, 0 );
+                for ( UINT i = 0; i < count; ++i )
+                {
+                    const UINT length = DragQueryFileW( hdrop, i, NULL, 0 );
+                    if ( length == 0 )
+                    {
+                        continue;
+                    }
+                    std::wstring path( length + 1, L'\0' );
+                    DragQueryFileW( hdrop, i, &path[0], length + 1 );
+                    path.resize( length );
+                    files += ll_convert_wide_to_string( path );
+                    files += '\n';
+                }
+                GlobalUnlock( stgmed.hGlobal );
+            }
+            ReleaseStgMedium( &stgmed );
+
+            if ( files.empty() )
+            {
+                return false;
+            }
+            out = std::string( LLWindowCallbacks::DND_FILES_PREFIX ) + files;
+            return true;
+        }
+        // </FS>
 
         ////////////////////////////////////////////////////////////////////////////////
         //

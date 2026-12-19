@@ -58,6 +58,13 @@ public:
     void            onNewNotecardCommit();
     static void     onClickPermissions(void*);
     void            onClickPublish();
+    // <FS> Upload files from this computer into the object
+    void            onClickUploadFromComputer();
+    // Files dragged from the computer onto this panel. Returns true if they would be
+    // accepted; uploads them when drop is true.
+    bool            handleFilesDropped(const std::vector<std::string>& files, bool drop);
+    LLViewerObject* getUploadTargetObject();
+    // </FS>
     static void     onClickResetScripts(void*); // <FS> Script reset in edit floater
     static void     onClickRefresh(void*);
 

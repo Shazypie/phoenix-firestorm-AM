@@ -123,6 +123,8 @@ set(viewer_SOURCE_FILES
     fsfloateraddtocontactset.cpp
     fsfavoritegroups.cpp
     fsinventorycustomtabs.cpp
+    fsavatarmutelist.cpp
+    fsmakeoverstudio.cpp
     fsfloaterassetblacklist.cpp
     fsfloateravataralign.cpp
     fsfloateravatarrendersettings.cpp
@@ -136,8 +138,9 @@ set(viewer_SOURCE_FILES
     fsfloatergrouptitles.cpp
     fsgrouptitleregionmgr.cpp
     fsfloaterimport.cpp
-    fsfloaterinventoryduplicates.cpp
     fsfloaterinventoryfolderpicker.cpp
+    fsfloaterinventoryorganizer.cpp
+    fsinventoryuuidreport.cpp
     fsaiassistant.cpp
     fsaiautosuggest.cpp
     fsfloateraisuggestions.cpp
@@ -1009,6 +1012,8 @@ set(viewer_HEADER_FILES
     fsfloateraddtocontactset.h
     fsfavoritegroups.h
     fsinventorycustomtabs.h
+    fsavatarmutelist.h
+    fsmakeoverstudio.h
     fsfloaterassetblacklist.h
     fsfloateravatarrendersettings.h
     fsfloaterbigpreview.h
@@ -1021,8 +1026,9 @@ set(viewer_HEADER_FILES
     fsfloatergrouptitles.h
     fsgrouptitleregionmgr.h
     fsfloaterimport.h
-    fsfloaterinventoryduplicates.h
     fsfloaterinventoryfolderpicker.h
+    fsfloaterinventoryorganizer.h
+    fsinventoryuuidreport.h
     fsaiassistant.h
     fsaiautosuggest.h
     fsfloateraisuggestions.h

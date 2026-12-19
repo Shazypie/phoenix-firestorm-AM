@@ -157,8 +157,18 @@
      layout="topleft"
      name="Mute Text">
        <on_click function="AvatarIcon.Action" parameter="mute_unmute" />
-       <on_check function="AvatarIcon.Check" parameter="is_muted" />   
+       <on_check function="AvatarIcon.Check" parameter="is_muted" />
     </menu_item_check>
+    <!-- <FS> Quiet mute -->
+    <menu_item_check
+     label="Mute"
+     layout="topleft"
+     name="quiet_mute">
+       <on_click function="AvatarIcon.Action" parameter="quiet_mute" />
+       <on_check function="AvatarIcon.Check" parameter="is_quiet_muted" />
+       <on_enable function="AvatarIcon.Enable" parameter="can_quiet_mute" />
+    </menu_item_check>
+    <!-- </FS> -->
     <menu_item_separator layout="topleft" name="Moderator Options Separator"/>
     <context_menu
      label="Moderator Options"

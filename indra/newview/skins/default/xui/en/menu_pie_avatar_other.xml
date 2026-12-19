@@ -33,6 +33,16 @@
             <pie_slice.on_enable
                 function="EnableMuteParticle" />
         </pie_slice>
+        <!-- <FS> Quiet mute: toggles; "Mute" above is Block -->
+        <pie_slice
+            label="Quiet Mute"
+            name="Avatar Quiet Mute">
+            <pie_slice.on_click
+                function="Avatar.QuietMute" />
+            <pie_slice.on_enable
+                function="Avatar.EnableQuietMute" />
+        </pie_slice>
+        <!-- </FS> -->
     </pie_menu>
     <pie_slice
         enabled="true"

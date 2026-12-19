@@ -2944,6 +2944,13 @@ void LLMaterialEditor::setFromGltfMetaData(const std::string& filename, const ti
     {
         material_name.clear();
     }
+    // A file holding a single material is named after the file alone, whatever
+    // the material or scene inside it is called. Only files with several
+    // materials keep the suffix that tells their materials apart.
+    if (model.materials.size() <= 1)
+    {
+        material_name.clear();
+    }
     // </FS>
     if (material_name.length())
     {

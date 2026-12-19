@@ -29,6 +29,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "fschathistory.h"
+#include "fsavatarmutelist.h"
 
 #include "llavatarnamecache.h"
 #include "llinstantmessage.h"
@@ -613,6 +614,10 @@ public:
         {
             LLAvatarActions::toggleMute(getAvatarId(), LLMute::flagTextChat);
         }
+        else if (param == "quiet_mute")
+        {
+            FSAvatarMuteList::toggle(getAvatarId());
+        }
         else if (param == "allow_text_chat")
         {
             LLIMSpeakerMgr* speaker_mgr = LLIMModel::getInstance()->getSpeakerManager(mSessionID);
@@ -671,6 +676,10 @@ public:
         {
             return LLMuteList::getInstance()->isMuted(getAvatarId(), LLMute::flagTextChat);
         }
+        if (param == "is_quiet_muted")
+        {
+            return FSAvatarMuteList::isMutedAgent(getAvatarId());
+        }
         else if (param == "is_allowed_text_chat")
         {
             if (gAgent.isInGroup(mSessionID))
@@ -699,6 +708,10 @@ public:
         else if (param == "report_abuse")
         {
             return gAgentID != mAvatarID;
+        }
+        else if (param == "can_quiet_mute")
+        {
+            return FSAvatarMuteList::canMute(getAvatarId());
         }
         // [RLVa:KB] - @pay
         else if (param == "can_pay")

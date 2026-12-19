@@ -3761,11 +3761,25 @@ Low ↔ Lwst
              width="90"
              font="DejaVu"
              font.size="LSmall" />
+            <!-- <FS> Upload scripts and notecards into the object -->
+            <button
+             follows="left|top"
+             height="18"
+             label="Upload from Computer..."
+             layout="topleft"
+             top="45"
+             left="10"
+             name="button upload"
+             tool_tip="Upload scripts, notecards, textures, sounds, .anim animations and glTF materials from this computer into the contents of the selected object. You can also drag files from your computer onto this tab. Textures, sounds, animations and materials cost the usual upload fee."
+             width="275"
+             font="DejaVu"
+             font.size="LSmall" />
+            <!-- </FS> -->
             <filter_editor
              follows="left|top|right"
              label="Enter filter text"
              layout="topleft"
-             top="45"
+             top="65"
              left="10"
              max_length_chars="300"
              highlight_text_field="true"
@@ -3777,11 +3791,11 @@ Low ↔ Lwst
              border_visible="true"
              bevel_style="in"
              follows="left|top|right"
-             height="325"
+             height="305"
              layout="topleft"
              left="10"
              name="contents_inventory"
-             top="70"
+             top="90"
              width="275" />
 		</panel>
         </tab_container>

@@ -93,6 +93,7 @@
 #include "llstartup.h"
 
 #include "llviewernetwork.h" // <FS/> Access to GridManager
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
 
 static LLDefaultChildRegistry::Register<LLNetMap> r1("net_map");
 
@@ -254,6 +255,11 @@ bool LLNetMap::postBuild()
     enableRegistrar.add("Minimap.CanRequestTeleport", boost::bind(&LLNetMap::canRequestTeleport, this));
     enableRegistrar.add("Minimap.IsBlocked", boost::bind(&LLNetMap::isBlocked, this));
     enableRegistrar.add("Minimap.CanBlock", boost::bind(&LLNetMap::canBlock, this));
+    // <FS> Quiet mute
+    commitRegistrar.add("Minimap.QuietMute", [this](LLUICtrl*, const LLSD&) { FSAvatarMuteList::toggle(mClosestAgentRightClick); });
+    enableRegistrar.add("Minimap.IsQuietMuted", [this](LLUICtrl*, const LLSD&) { return FSAvatarMuteList::isMutedAgent(mClosestAgentRightClick); });
+    enableRegistrar.add("Minimap.CanQuietMute", [this](LLUICtrl*, const LLSD&) { return FSAvatarMuteList::canMute(mClosestAgentRightClick); });
+    // </FS>
     enableRegistrar.add("Minimap.VisibleFreezeEject", boost::bind(&LLNetMap::canFreezeEject, this));
     enableRegistrar.add("Minimap.VisibleKickTeleportHome", boost::bind(&LLNetMap::canKickTeleportHome, this));
 // [/SL:KB]

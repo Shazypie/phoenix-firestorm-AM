@@ -110,6 +110,48 @@ bool LLScrollColumnHeader::handleDoubleClick(S32 x, S32 y, MASK mask)
     return true;
 }
 
+// <FS> Drag a header onto another one to move its column, in lists that ask for it
+bool LLScrollColumnHeader::handleMouseDown(S32 x, S32 y, MASK mask)
+{
+    mDragStartX = x;
+    return LLButton::handleMouseDown(x, y, mask);
+}
+
+bool LLScrollColumnHeader::handleMouseUp(S32 x, S32 y, MASK mask)
+{
+    // Only a press that started on this header (not on its resize bar) can be a drag.
+    const bool was_pressed = hasMouseCapture();
+    const bool handled = LLButton::handleMouseUp(x, y, mask);
+
+    const S32 DRAG_THRESHOLD = 8;
+    if (was_pressed && mColumn && mColumn->mParentCtrl && llabs(x - mDragStartX) > DRAG_THRESHOLD)
+    {
+        LLScrollListCtrl* list = mColumn->mParentCtrl;
+        const LLScrollListCtrl::column_drag_callback_t& callback = list->getColumnDragCallback();
+        if (callback)
+        {
+            S32 list_x = 0;
+            S32 list_y = 0;
+            localPointToOtherView(x, y, &list_x, &list_y, list);
+            for (S32 i = 0; i < list->getNumColumns(); ++i)
+            {
+                LLScrollListColumn* target = list->getColumn(i);
+                if (target && target != mColumn && target->mHeader && target->mHeader->getVisible()
+                    && target->mHeader->getRect().pointInRect(list_x, list_y))
+                {
+                    // The owner may rebuild the columns, so take copies of the names.
+                    const std::string dragged_name = mColumn->mName;
+                    const std::string target_name = target->mName;
+                    callback(dragged_name, target_name);
+                    break;
+                }
+            }
+        }
+    }
+    return handled;
+}
+// </FS>
+
 void LLScrollColumnHeader::onClick(const LLSD& data)
 {
     if (mColumn)

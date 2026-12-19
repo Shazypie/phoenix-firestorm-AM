@@ -24,6 +24,7 @@
      name="cof_tab_label">
      Wearing ([COUNT]/[MAX] Att.)
    </panel.string>
+   <!-- <FS/> Make Over Studio: halign changed from "center" to "left" so the tabs stay clear of the quick buttons on the right -->
    <tab_container
      follows="all"
      height="539"
@@ -33,7 +34,7 @@
      tab_min_width="150"
      tab_height="23"
      tab_position="top"
-     halign="center"
+     halign="left"
      hide_scroll_arrows="true"
      top="8"
      width="315">
@@ -71,6 +72,19 @@
            layout="topleft"
            name="cof_tab"
            width="315" />
+         <!-- <FS> Make Over Studio -->
+         <panel
+           background_visible="true"
+           bg_alpha_color="SL-Background_66"
+           class="fs_makeover_studio"
+           filename="panel_fs_makeover_studio.xml"
+           follows="all"
+           height="520"
+           label="Make Over Studio"
+           layout="topleft"
+           name="makeover_studio_tab"
+           width="315" />
+         <!-- </FS> -->
    </tab_container>
 
    <panel
@@ -154,4 +168,39 @@
 			    </layout_panel>
 			</layout_stack>
    </panel>
+   <!-- <FS> Make Over Studio quick buttons, drawn over the right end of the tab row -->
+   <button
+     follows="top|right"
+     height="20"
+     image_overlay="Command_MyBody_Icon"
+     label=""
+     layout="topleft"
+     left="248"
+     name="makeover_my_body_btn"
+     tool_tip="My Body: replace your current outfit with the preset set as MY BODY in Make Over Studio"
+     top="8"
+     width="22" />
+   <button
+     follows="top|right"
+     height="20"
+     image_overlay="Command_OutfitBase_Icon"
+     label=""
+     layout="topleft"
+     left_pad="2"
+     name="makeover_outfit_base_btn"
+     tool_tip="Outfit Base: replace your current outfit with the preset set as OUTFIT BASE in Make Over Studio"
+     top="8"
+     width="22" />
+   <button
+     follows="top|right"
+     height="20"
+     image_overlay="Command_OutfitReset_Icon"
+     label=""
+     layout="topleft"
+     left_pad="2"
+     name="makeover_reset_btn"
+     tool_tip="Reset: go back to the outfit you wore before the last My Body or Outfit Base swap"
+     top="8"
+     width="22" />
+   <!-- </FS> -->
 </panel>

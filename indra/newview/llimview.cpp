@@ -87,6 +87,7 @@
 #include "rlvcommon.h"
 // [/RLVa:KB]
 #include "exogroupmutelist.h"
+#include "fsavatarmutelist.h" // <FS/> Quiet mute
 #include "fsconsoleutils.h"
 #include "fscommon.h"
 #include "fsfloaternearbychat.h"
@@ -4351,6 +4352,19 @@ void LLIMMgr::inviteToSession(
             LL_INFOS("IMVIEW") << "Rejecting session invite from initiating muted resident " << caller_name << LL_ENDL;
             return;
         }
+        // <FS> Quiet mute: decline calls and conference invites from quietly muted avatars
+        //      (group calls are not affected, as for group chat)
+        else if (FSAvatarMuteList::instance().isMuted(caller_id) && notify_box_type != "VoiceInviteGroup" && !gAgent.isInGroup(session_id))
+        {
+            LL_INFOS("QuietMute") << "Rejecting call or conference invite from quietly muted avatar " << caller_id << LL_ENDL;
+            if (voice_invite && "VoiceInviteQuestionDefault" == question_type)
+            {
+                payload["voice_channel_info"] = voice_channel_info;
+                LLIncomingCallDialog::processCallResponse(1, payload);
+            }
+            return;
+        }
+        // </FS>
     }
 
     LLVoiceChannel* channelp = LLVoiceChannel::getChannelByID(session_id);
@@ -5259,6 +5273,15 @@ public:
             {
                 return;
             }
+
+            // <FS> Quiet mute: ignore conference invites from quietly muted avatars
+            if (!gAgent.isInGroup(session_id) && !gIMMgr->hasSession(session_id) && FSAvatarMuteList::instance().isMuted(from_id))
+            {
+                LL_INFOS("QuietMute") << "Ignored conference invite from quietly muted avatar " << from_id << LL_ENDL;
+                return;
+            }
+            // </FS>
+
             gIMMgr->addMessage(
                 session_id,
                 from_id,

@@ -48,6 +48,7 @@
 #include "llvoavatarself.h"
 #include "roles_constants.h"
 #include "llinventorybridge.h"  // <FS:CR> CHUI merge
+#include "fsavatarmutelist.h"   // <FS/> Quiet mute
 // [RLVa:KB] - Checked: RLVa-2.0.1
 #include "rlvactions.h"
 // [/RLVa:KB]
@@ -86,6 +87,7 @@ LLContextMenu* PeopleContextMenu::createMenu()
         registrar.add("Avatar.Share",           boost::bind(&LLAvatarActions::share,                    id));
         registrar.add("Avatar.Pay",             boost::bind(&LLAvatarActions::pay,                      id));
         registrar.add("Avatar.BlockUnblock",    boost::bind(&LLAvatarActions::toggleBlock,              id));
+        registrar.add("Avatar.QuietMute",       boost::bind(&FSAvatarMuteList::toggle,                  id)); // <FS/> Quiet mute
         registrar.add("Avatar.InviteToGroup",   boost::bind(&LLAvatarActions::inviteToGroup,            id));
         registrar.add("Avatar.TeleportRequest", boost::bind(&PeopleContextMenu::requestTeleport,        this));
         registrar.add("Avatar.Calllog",         boost::bind(&LLAvatarActions::viewChatHistory,          id));
@@ -102,6 +104,7 @@ LLContextMenu* PeopleContextMenu::createMenu()
 
         enable_registrar.add("Avatar.EnableItem", boost::bind(&PeopleContextMenu::enableContextMenuItem, this, _2));
         enable_registrar.add("Avatar.CheckItem",  boost::bind(&PeopleContextMenu::checkContextMenuItem, this, _2));
+        enable_registrar.add("Avatar.IsQuietMuted", boost::bind(&FSAvatarMuteList::isMutedAgent, id)); // <FS/> Quiet mute
         // <FS:Ansariel> Circumvent LL screw up
         //enable_registrar.add("Avatar.EnableFreezeEject", boost::bind(&PeopleContextMenu::enableFreezeEject, this, _2));
         enable_registrar.add("Avatar.EnableFreezeEject", boost::bind(&LLAvatarActions::canLandFreezeOrEject, id));
@@ -168,6 +171,7 @@ void PeopleContextMenu::buildContextMenu(class LLMenuGL& menu, U32 flags)
         items.push_back(std::string("share"));
         items.push_back(std::string("pay"));
         items.push_back(std::string("block_unblock"));
+        items.push_back(std::string("quiet_mute")); // <FS/> Quiet mute
 
         items.push_back(std::string("Add to Set")); // [FS:CR] Contact sets
     }
@@ -478,6 +482,7 @@ void NearbyPeopleContextMenu::buildContextMenu(class LLMenuGL& menu, U32 flags)
             items.push_back(std::string("separator_invite_to_group"));
             items.push_back(std::string("zoom_in"));
             items.push_back(std::string("block_unblock"));
+            items.push_back(std::string("quiet_mute")); // <FS/> Quiet mute
         }
     }
     else if (flags & ITEM_IN_MULTI_SELECTION)
@@ -510,6 +515,7 @@ void NearbyPeopleContextMenu::buildContextMenu(class LLMenuGL& menu, U32 flags)
         items.push_back(std::string("share"));
         items.push_back(std::string("pay"));
         items.push_back(std::string("block_unblock"));
+        items.push_back(std::string("quiet_mute")); // <FS/> Quiet mute
         items.push_back(std::string("freeze"));
         items.push_back(std::string("eject"));
     }

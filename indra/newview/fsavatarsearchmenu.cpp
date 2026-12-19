@@ -29,6 +29,7 @@
 
 #include "fsavatarsearchmenu.h"
 
+#include "fsavatarmutelist.h"
 #include "llagent.h"
 #include "llavataractions.h"
 #include "llcallingcard.h"
@@ -61,9 +62,11 @@ LLContextMenu* FSAvatarSearchMenu::createMenu()
         registrar.add("Avatar.Pay",                             boost::bind(&LLAvatarActions::pay,                          id));
         registrar.add("Avatar.BlockUnblock",                    boost::bind(&LLAvatarActions::toggleBlock,                  id));
         registrar.add("Avatar.BanFromAllGroups",                boost::bind(&LLGroupActions::banFromAllGroups,              id));
+        registrar.add("Avatar.QuietMute",                       boost::bind(&FSAvatarMuteList::toggle,                      id));
 
         enable_registrar.add("Avatar.EnableItem",               boost::bind(&FSAvatarSearchMenu::onContextMenuItemEnable,   this, _2));
         enable_registrar.add("Avatar.CheckItem",                boost::bind(&FSAvatarSearchMenu::onContextMenuItemCheck,    this, _2));
+        enable_registrar.add("Avatar.IsQuietMuted",             boost::bind(&FSAvatarMuteList::isMutedAgent,                id));
 
         // create the context menu from the XUI
         return createFromFile("menu_fs_avatar_search.xml");

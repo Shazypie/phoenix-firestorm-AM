@@ -146,6 +146,19 @@
          function="ParticipantList.EnableItem"
          parameter="can_mute_text" />
     </menu_item_check>
+    <!-- <FS> Quiet mute -->
+    <menu_item_check
+     label="Mute"
+     layout="topleft"
+     name="quiet_mute">
+        <on_check
+         function="Avatar.IsQuietMuted" />
+        <on_click
+         function="Avatar.QuietMute" />
+        <on_enable
+         function="Avatar.CanQuietMute" />
+    </menu_item_check>
+    <!-- </FS> -->
     <menu_item_separator
      layout="topleft" 
      name="Moderator Options Separator"/>

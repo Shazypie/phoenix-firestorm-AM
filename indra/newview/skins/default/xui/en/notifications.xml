@@ -15948,5 +15948,83 @@ The selected folder contains more than [MAX] files that can be uploaded. Choose 
     <tag>fail</tag>
 Could not create the inventory folder &quot;[NAME]&quot;, so the files in it were not uploaded.
   </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSObjectUploadNoObject"
+   type="notify">
+    <tag>fail</tag>
+Select one object you can modify before uploading files into its contents.
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSObjectUploadUnsupported"
+   type="notify">
+    <tag>fail</tag>
+These files were skipped. An object can take .lsl, .lua and .luau scripts, .txt and .md notecards, images as textures, .wav sounds, .anim animations and .gltf or .glb materials:
+[FILES]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSObjectUploadConfirmCost"
+   type="alertmodal">
+Upload [COUNT] textures, sounds, animations or materials into &quot;[OBJECT]&quot; for L$[COST]?
+
+Each is uploaded to your inventory as usual and a copy is put into the object. The copy in your inventory is kept.
+    <tag>confirm</tag>
+    <usetemplate
+     name="okcancelbuttons"
+     notext="Cancel"
+     yestext="Upload"/>
+  </notification>
+  <notification
+   icon="notifytip.tga"
+   name="FSObjectUploadDone"
+   type="notifytip">
+Uploaded [DONE] of [TOTAL] files into &quot;[OBJECT]&quot;.
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSInventoryOrganizerConfirmDelete"
+   type="alertmodal">
+Permanently delete [COUNT] selected inventory entries?
+
+They are deleted at once, not moved to the Trash. This cannot be undone.
+
+Folders are deleted with everything inside them. Worn items and protected or locked folders are skipped.
+    <tag>confirm</tag>
+    <form name="form">
+      <button
+       index="0"
+       name="Delete"
+       text="Delete permanently"/>
+      <button
+       default="true"
+       index="1"
+       name="Cancel"
+       text="Cancel"/>
+    </form>
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSUUIDReportNothing"
+   type="alertmodal">
+No UUID report was created. None of the selected items are full permission (copy, modify and transfer) for you.[SKIPPED_TEXT][EMPTY_TEXT]
+    <usetemplate
+     name="okbutton"
+     yestext="OK"/>
+  </notification>
+  <notification
+   icon="notify.tga"
+   name="FSUUIDReportCreated"
+   type="notify">
+Created the notecard &quot;[NAME]&quot; in your Notecards folder with the UUIDs of [COUNT] items.[SKIPPED_TEXT][EMPTY_TEXT]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSUUIDReportFailed"
+   type="notify">
+    <tag>fail</tag>
+Could not create the UUID report notecard &quot;[NAME]&quot;: [REASON].
+  </notification>
   <!-- </FS> -->
 </notifications>

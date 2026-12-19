@@ -122,6 +122,19 @@
         <menu_item_check.on_enable
          function="FS.EnableBlockAvatar"/>
   </menu_item_check>
+    <!-- <FS> Quiet mute -->
+    <menu_item_check
+     label="Mute"
+     layout="topleft"
+     name="quiet_mute">
+        <menu_item_check.on_click
+         function="FS.QuietMute"/>
+        <menu_item_check.on_check
+         function="FS.CheckIsQuietMuted"/>
+        <menu_item_check.on_enable
+         function="FS.EnableBlockAvatar"/>
+    </menu_item_check>
+    <!-- </FS> -->
     <menu_item_separator
      layout="topleft" />
     <!-- <FS:Zi> Add group moderation to agent URLs so we can moderate users that don't show
