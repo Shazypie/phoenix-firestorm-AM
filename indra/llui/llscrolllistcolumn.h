@@ -52,8 +52,9 @@ public:
     /*virtual*/ void draw();
     /*virtual*/ bool handleDoubleClick(S32 x, S32 y, MASK mask);
     // <FS> Drag a header onto another one to move its column
-    bool handleMouseDown(S32 x, S32 y, MASK mask) override;
-    bool handleMouseUp(S32 x, S32 y, MASK mask) override;
+    // Not marked override: Clang then rejects the unmarked overrides around them (-Winconsistent-missing-override)
+    /*virtual*/ bool handleMouseDown(S32 x, S32 y, MASK mask);
+    /*virtual*/ bool handleMouseUp(S32 x, S32 y, MASK mask);
     // </FS>
 
     /*virtual*/ LLView* findSnapEdge(S32& new_edge_val, const LLCoordGL& mouse_dir, ESnapEdge snap_edge, ESnapType snap_type, S32 threshold, S32 padding);

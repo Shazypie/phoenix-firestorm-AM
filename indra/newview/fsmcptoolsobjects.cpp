@@ -203,7 +203,7 @@ namespace
     {
         const F32 distance = args.has("distance") ? llclamp((F32)args["distance"].asReal(), 1.f, 512.f) : 64.f;
         const LLVector3d here = gAgent.getPositionGlobal();
-        std::vector<std::pair<F64, LLUUID>> near;
+        std::vector<std::pair<F64, LLUUID>> nearby;
         for (S32 i = 0; i < gObjectList.getNumObjects(); ++i)
         {
             LLViewerObject* object = gObjectList.getObject(i);
@@ -219,15 +219,15 @@ namespace
             const F64 d = (object->getPositionGlobal() - here).length();
             if (d <= distance)
             {
-                near.emplace_back(d, object->getID());
+                nearby.emplace_back(d, object->getID());
             }
         }
-        std::sort(near.begin(), near.end());
-        const size_t total = near.size();
-        near.resize(llmin(near.size(), MAX_SEARCHED));
+        std::sort(nearby.begin(), nearby.end());
+        const size_t total = nearby.size();
+        nearby.resize(llmin(nearby.size(), MAX_SEARCHED));
 
         uuid_vec_t wanted;
-        for (const auto& [d, id] : near)
+        for (const auto& [d, id] : nearby)
         {
             wanted.push_back(id);
         }
@@ -242,7 +242,7 @@ namespace
         const S32 most = limit(args, 50, 500);
         LLSD objects = LLSD::emptyArray();
         S32 matches = 0, unanswered = 0;
-        for (const auto& [d, id] : near)
+        for (const auto& [d, id] : nearby)
         {
             const auto found = properties.find(id);
             LLViewerObject* object = gObjectList.findObject(id);
@@ -263,7 +263,7 @@ namespace
                 "owner_id", p.permissions.getOwner(), "distance", d, "position", ll_sd_from_vector3(object->getPositionRegion()),
                 "parts", (S32)linkset(object).size(), "scripted", object->flagScripted()));
         }
-        return llsd::map("objects", objects, "matches", matches, "nearby", (S32)total, "searched", (S32)near.size(),
+        return llsd::map("objects", objects, "matches", matches, "nearby", (S32)total, "searched", (S32)nearby.size(),
                          "did_not_answer", unanswered);
     }
 

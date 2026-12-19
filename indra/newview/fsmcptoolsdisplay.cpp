@@ -383,20 +383,20 @@ namespace
 
         void watchNearby(const LLUUID& region_id)
         {
-            std::set<LLUUID> near;
+            std::set<LLUUID> nearby;
             if (RlvActions::canShowNearbyAgents())
             {
                 uuid_vec_t found;
                 LLWorld::getInstance()->getAvatars(&found, nullptr, gAgent.getPositionGlobal(), NEARBY_METERS);
-                near.insert(found.begin(), found.end());
-                near.erase(gAgentID);
+                nearby.insert(found.begin(), found.end());
+                nearby.erase(gAgentID);
             }
             if (region_id == mRegion)
             {
-                tell("nearby", near, mNear, "arrived", "left");
+                tell("nearby", nearby, mNear, "arrived", "left");
             }
             mRegion = region_id; // after a teleport, everyone around is new, so nothing is told
-            mNear = near;
+            mNear = nearby;
         }
 
         static void tell(const std::string& kind, const std::set<LLUUID>& now, const std::set<LLUUID>& before, const std::string& added, const std::string& removed)

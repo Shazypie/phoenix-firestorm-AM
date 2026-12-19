@@ -774,7 +774,7 @@ namespace
             {
                 fail("day_length_hours must be from 4 to 168.");
             }
-            length = ll_round(hours * 3600.0);
+            length = (S32)ll_round(hours * 3600.0);
         }
         if (args.has("day_offset_hours"))
         {
@@ -783,7 +783,7 @@ namespace
             {
                 fail("day_offset_hours must be from -12 to 24.");
             }
-            offset = ll_round((hours <= 0.0 ? hours + 24.0 : hours) * 3600.0);
+            offset = (S32)ll_round((hours <= 0.0 ? hours + 24.0 : hours) * 3600.0);
         }
         const Loaded loaded = load_item(args["item_id"].asUUID());
         require_copy(loaded);
