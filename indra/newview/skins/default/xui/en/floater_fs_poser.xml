@@ -1248,7 +1248,7 @@
 							 show_text="false"
 							 name="trackpad_sensitivity_slider"
 							 tool_tip="Adjusts the sensitivity of the trackball"
-							 top_pad="3"
+							 top_pad="10"
 							 width="125" >
 								<slider.commit_callback
 								 function="Poser.AdjustTrackPadSensitivity"/>
@@ -1279,6 +1279,17 @@
 							 tool_tip="Not stopping your pose can be helpful if you do a lot of work, and don't want to accidentally lose it."
 							 top_pad="10"
 							 width="134" />
+							<check_box
+							 control_name="FSPoserAutoSaveWhenClosed"
+							 enabled_control="FSPoserStopPosingWhenClosed"
+							 name="autosave_on_close_checkbox"
+							 height="16"
+							 label="Autosave when closed"
+							 follows="left|top"
+							 left="20"
+							 tool_tip="When posing is stopped on closing, first save the pose of anyone you have made unsaved changes to. Each avatar or animesh has one 'Autosave - name' pose, which is replaced each time; the oldest are removed beyond ten."
+							 top_pad="5"
+							 width="119" />
 							<check_box
 							 control_name="FSPoserSaveExternalFileAlso"
 							 name="also_save_bvh_checkbox"
