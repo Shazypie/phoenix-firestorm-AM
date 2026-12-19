@@ -952,7 +952,8 @@ namespace
         {
             const auto [begin, end] = pair("twist");
             const F32 most = line ? OBJECT_TWIST_LINEAR_MAX : OBJECT_TWIST_MAX;
-            ok &= p.setTwistBegin(begin / most) & p.setTwistEnd(end / most);
+            ok &= p.setTwistBegin(begin / most);
+            ok &= p.setTwistEnd(end / most);
         }
         if (args.has("taper"))
         {

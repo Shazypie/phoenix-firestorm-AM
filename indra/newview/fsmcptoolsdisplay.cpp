@@ -47,6 +47,7 @@
 #include "llpreviewscript.h"
 #include "llscripteditor.h"
 #include "llsdutil.h"
+#include "lltabcontainer.h"
 #include "llselectmgr.h"
 #include "lltoolcomp.h"
 #include "lltoolface.h"
@@ -207,9 +208,8 @@ namespace
 
     LLSD open_build_window(LLViewerObject* object, const std::string& tab)
     {
-        static const std::map<std::string, LLFloaterTools::EInfoPanel> tabs = { { "general", LLFloaterTools::PANEL_GENERAL },
-            { "object", LLFloaterTools::PANEL_OBJECT }, { "features", LLFloaterTools::PANEL_FEATURES }, { "texture", LLFloaterTools::PANEL_FACE },
-            { "content", LLFloaterTools::PANEL_CONTENTS } };
+        static const std::map<std::string, std::string> tabs = { { "general", "General" }, { "object", "Object" },
+            { "features", "Features" }, { "texture", "Texture" }, { "content", "Contents" } };
         if (!RlvActions::canBuild())
         {
             fail("RLV restrictions stop you from using the Build window.");
@@ -225,7 +225,7 @@ namespace
         const auto panel = tabs.find(tab);
         if (gFloaterTools && panel != tabs.end())
         {
-            gFloaterTools->showPanel(panel->second);
+            gFloaterTools->getChild<LLTabContainer>("Object Info Tabs")->selectTabByName(panel->second);
         }
         return llsd::map("window", windowOpened("build"));
     }
