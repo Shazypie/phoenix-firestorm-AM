@@ -433,6 +433,13 @@ jobs:
       - name: Clean up packages to give more space
         run: rm -f *${{ env.fallback_platform }}*bz2
         shell: bash
+      - name: Install .NET for the MCP server
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test the MCP server
+        run: dotnet test indra/fsmcp
+        shell: bash
       - name: Configure
         id: configure
         run: |

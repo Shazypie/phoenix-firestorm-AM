@@ -195,6 +195,10 @@ void FSMCPServer::restart()
     {
 #if LL_WINDOWS
         program = gDirUtilp->add(gDirUtilp->getAppRODataDir(), "mcp", "FirestormMcp.exe");
+#elif LL_DARWIN && defined(__aarch64__)
+        program = gDirUtilp->add(gDirUtilp->getAppRODataDir(), "mcp", "arm64", "FirestormMcp");
+#elif LL_DARWIN
+        program = gDirUtilp->add(gDirUtilp->getAppRODataDir(), "mcp", "x86_64", "FirestormMcp");
 #else
         program = gDirUtilp->add(gDirUtilp->getAppRODataDir(), "mcp", "FirestormMcp");
 #endif

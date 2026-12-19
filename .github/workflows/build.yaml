@@ -196,6 +196,11 @@ jobs:
         shell: bash
         run: dotnet tool install -g vpk
 
+      - name: Install .NET for the MCP server
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
       - name: Build
         id: build
         shell: bash

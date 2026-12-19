@@ -71,6 +71,17 @@ class ViewerManifest(LLManifest,FSViewerManifest):
 
     def construct(self):
         super(ViewerManifest, self).construct()
+
+        # <FS> MCP server, built by cmake/FSMCP.cmake. The folder is missing only with FS_MCP_SERVER=OFF.
+        mcp_dir = os.path.join(self.args['build'], os.pardir, 'fsmcp')
+        if os.path.isdir(mcp_dir):
+            with self.prefix(src=mcp_dir, dst="mcp"):
+                for folder, _, files in os.walk(mcp_dir):
+                    for name in files:
+                        if name in ('FirestormMcp', 'FirestormMcp.exe'):
+                            self.path(os.path.relpath(os.path.join(folder, name), mcp_dir))
+        # </FS>
+
         self.path(src="../../scripts/messages/message_template.msg", dst="app_settings/message_template.msg")
         
         # <FS:LO> Copy dictionaries to a place where the viewer can find them if ran from visual studio
