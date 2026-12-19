@@ -16026,5 +16026,25 @@ Created the notecard &quot;[NAME]&quot; in your Notecards folder with the UUIDs 
     <tag>fail</tag>
 Could not create the UUID report notecard &quot;[NAME]&quot;: [REASON].
   </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSMCPConfirmAction"
+   type="alertmodal">
+An AI agent wants to use [TOOL] ([CATEGORY]):
+
+[DETAILS]
+    <tag>confirm</tag>
+    <form name="form">
+      <button
+       index="0"
+       name="Allow"
+       text="Allow once"/>
+      <button
+       default="true"
+       index="1"
+       name="Decline"
+       text="Don't allow"/>
+    </form>
+  </notification>
   <!-- </FS> -->
 </notifications>

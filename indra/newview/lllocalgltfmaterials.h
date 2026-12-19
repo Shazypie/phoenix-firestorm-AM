@@ -104,6 +104,9 @@ public:
     void         delUnit(LLUUID tracking_id);
 
     LLUUID       getWorldID(LLUUID tracking_id);
+    // <FS> MCP server
+    LLUUID       findWorldID(const std::string& filename) const; // the first material in this file
+    // </FS>
     bool         isLocal(LLUUID world_id);
     void         getFilenameAndIndex(LLUUID tracking_id, std::string &filename, S32 &index);
 

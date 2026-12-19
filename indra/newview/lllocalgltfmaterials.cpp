@@ -396,6 +396,20 @@ void LLLocalGLTFMaterialMgr::delUnit(LLUUID tracking_id)
     }
 }
 
+// <FS> MCP server
+LLUUID LLLocalGLTFMaterialMgr::findWorldID(const std::string& filename) const
+{
+    for (const auto& unit : mMaterialList)
+    {
+        if (unit->getFilename() == filename)
+        {
+            return unit->getWorldID();
+        }
+    }
+    return LLUUID::null;
+}
+// </FS>
+
 LLUUID LLLocalGLTFMaterialMgr::getWorldID(LLUUID tracking_id)
 {
     LLUUID world_id = LLUUID::null;

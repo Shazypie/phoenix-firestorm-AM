@@ -225,5 +225,12 @@ https://accounts.secondlife.com/change_email/
          layout="topleft"
          help_topic="preferences_backup_tab"
          name="backup" />
+        <panel
+         class="panel_preference_mcp"
+         filename="panel_preferences_mcp.xml"
+         label="MCP"
+         layout="topleft"
+         help_topic="preferences_mcp_tab"
+         name="mcp" />
     </tab_container>
 </floater>

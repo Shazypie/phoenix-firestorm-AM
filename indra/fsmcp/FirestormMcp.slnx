@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FirestormMcp/FirestormMcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FirestormMcp.Tests/FirestormMcp.Tests.csproj" />
+  </Folder>
+</Solution>
