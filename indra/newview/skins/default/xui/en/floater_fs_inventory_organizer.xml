@@ -21,8 +21,8 @@
   <floater.string name="inventory_not_ready">Your inventory is not loaded yet.</floater.string>
   <floater.string name="still_loading">Your inventory is still loading, so some may be missing: click Find again shortly.</floater.string>
   <floater.string name="dup_status_none">No duplicates found.</floater.string>
-  <floater.string name="dup_status_found">[GROUPS] sets of duplicates, [EXTRAS] extra copies. The oldest copy of each set is listed first.</floater.string>
-  <floater.string name="dup_status_filtered">Showing [SHOWN_GROUPS] of [GROUPS] sets ([SHOWN_EXTRAS] of [EXTRAS] extra copies) that match the filters. The oldest copy of each set is listed first.</floater.string>
+  <floater.string name="dup_status_found">[GROUPS] sets of duplicates, [EXTRAS] extra copies. The copy to keep is listed first in each set.</floater.string>
+  <floater.string name="dup_status_filtered">Showing [SHOWN_GROUPS] of [GROUPS] sets ([SHOWN_EXTRAS] of [EXTRAS] extra copies) that match the filters. The copy to keep is listed first in each set.</floater.string>
   <floater.string name="demo_status_none">No demos found.</floater.string>
   <floater.string name="demo_status_found">Found [COUNT] items and folders named "demo" or "demos".</floater.string>
   <floater.string name="kw_status_prompt">Type a keyword and click Find.</floater.string>
@@ -33,7 +33,8 @@
   <floater.string name="bad_date">Dates must be written as YYYY-MM-DD, for example 2024-05-31: the date filter is ignored until then.</floater.string>
   <floater.string name="deleted">Deleted [DELETED].</floater.string>
   <floater.string name="deleted_some_skipped">Deleted [DELETED]; skipped [SKIPPED] (worn, protected or locked).</floater.string>
-  <floater.string name="match_kept">Oldest copy</floater.string>
+  <floater.string name="match_kept_oldest">Kept (oldest)</floater.string>
+  <floater.string name="match_kept_newest">Kept (newest)</floater.string>
   <floater.string name="match_identical">Identical</floater.string>
   <floater.string name="match_same_names">Same names inside</floater.string>
   <floater.string name="match_different">Different contents</floater.string>
@@ -52,7 +53,7 @@
   <floater.string name="perm_none">None</floater.string>
   <floater.string name="content_known">contents can be compared</floater.string>
   <floater.string name="content_hidden">contents hidden by permissions, compared by name only</floater.string>
-  <floater.string name="details_none">Select an entry to see its details and how it compares with the oldest copy.</floater.string>
+  <floater.string name="details_none">Select an entry to see its details and how it compares with the copy to keep.</floater.string>
   <floater.string name="details_many">[COUNT] entries selected.</floater.string>
   <floater.string name="details_item_title">[NAME] ([TYPE]), [CONTENT]</floater.string>
   <floater.string name="details_folder_title">[NAME] (Folder), [CONTENT]</floater.string>
@@ -60,9 +61,10 @@
   <floater.string name="details_created">Acquired: [CREATED]. Creator: [CREATOR]</floater.string>
   <floater.string name="details_perms">Your permissions: [PERMS]. Next owner: [NEXT]</floater.string>
   <floater.string name="details_desc">Description: [DESC]</floater.string>
-  <floater.string name="details_contents">Contains [ITEMS] items in [FOLDERS] folders. Oldest item inside acquired: [CREATED]</floater.string>
-  <floater.string name="details_oldest">This is the oldest copy in set [SET] of [COPIES]. "Select extra copies" keeps it.</floater.string>
-  <floater.string name="details_compare">Compared with the oldest copy in set [SET], "[OLDEST_NAME]" in [OLDEST_PATH]: [MATCH].</floater.string>
+  <floater.string name="details_contents_oldest">Contains [ITEMS] items in [FOLDERS] folders. Oldest item inside acquired: [CREATED]</floater.string>
+  <floater.string name="details_contents_newest">Contains [ITEMS] items in [FOLDERS] folders. Newest item inside acquired: [CREATED]</floater.string>
+  <floater.string name="details_kept">This is the copy to keep in set [SET] of [COPIES]. "Select extra copies" keeps it.</floater.string>
+  <floater.string name="details_compare">Compared with the copy to keep in set [SET], "[KEPT_NAME]" in [KEPT_PATH]: [MATCH].</floater.string>
   <floater.string name="details_differences">Differs in: [LIST].</floater.string>
   <floater.string name="details_no_differences">No differences in name, description, creator, permissions or folder.</floater.string>
   <tab_container
@@ -127,17 +129,7 @@
        label="Delete all extras: only identical copies"
        name="dup_identical_only_check"
        initial_value="true"
-       tool_tip="When on, Select extra copies and Delete all extras only pick copies whose contents match the oldest copy exactly." />
-      <check_box
-       follows="left|top"
-       height="20"
-       layout="topleft"
-       left="776"
-       top="5"
-       width="150"
-       label="Exclude no-copy"
-       name="dup_exclude_nocopy_check"
-       tool_tip="Leave out items you cannot copy, so they are never listed or deleted as duplicates." />
+       tool_tip="When on, Select extra copies and Delete all extras only pick copies whose contents match the copy to keep exactly." />
       <button
        follows="right|top"
        height="22"
@@ -258,13 +250,65 @@
        width="100"
        label="Clear filters"
        name="dup_clear_filters_btn" />
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="6"
+       top="64"
+       width="64"
+       name="dup_keep_label">
+        Originals:
+      </text>
+      <combo_box
+       follows="left|top"
+       height="22"
+       layout="topleft"
+       left="72"
+       top="60"
+       width="130"
+       name="dup_keep_combo"
+       tool_tip="Which copy in each set is the original to keep, by acquired date. The others are the extra copies. A folder goes by the items inside it: its oldest item for Keep Oldest, its newest item for Keep Newest.">
+        <combo_box.item label="Keep Oldest" name="oldest" value="oldest" />
+        <combo_box.item label="Keep Newest" name="newest" value="newest" />
+      </combo_box>
+      <text
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="220"
+       top="64"
+       width="70"
+       name="dup_exclusions_label">
+        Exclusions:
+      </text>
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="294"
+       top="61"
+       width="90"
+       label="No Copy"
+       name="dup_exclude_nocopy_check"
+       tool_tip="Leave out items you cannot copy, and folders with any such item inside, so they are not listed as duplicates." />
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="390"
+       top="61"
+       width="110"
+       label="Full Perms"
+       name="dup_exclude_fullperm_check"
+       tool_tip="Leave out items you can copy, modify and transfer, and folders with any such item inside, so they are not listed as duplicates." />
       <scroll_list
        name="dup_list"
        layout="topleft"
        left="6"
-       top="60"
+       top="88"
        width="1080"
-       height="298"
+       height="270"
        follows="all"
        column_padding="6"
        draw_heading="true"
@@ -280,7 +324,7 @@
         <columns name="creator" label="Creator" width="130" />
         <columns name="perms" label="Perms" width="50" tool_tip="Your permissions: C copy, M modify, T transfer" />
         <columns name="contents" label="Contents" width="110" />
-        <columns name="match" label="Compared with oldest" width="130" />
+        <columns name="match" label="Compared with kept" width="130" />
         <columns name="sort" width="-1" />
       </scroll_list>
       <text_editor
@@ -310,7 +354,7 @@
        top="490"
        width="140"
        label="Select extra copies"
-       tool_tip="Select every shown copy except the oldest one in each set."
+       tool_tip="Select every shown copy except the one to keep in each set."
        name="dup_select_extras_btn" />
       <button
        follows="left|bottom"
@@ -358,7 +402,7 @@
        top="490"
        width="154"
        label="Delete all extras..."
-       tool_tip="Select every shown extra copy (keeping the oldest of each set) and permanently delete them, after one confirmation. There is no undo."
+       tool_tip="Select every shown extra copy (all but the one to keep in each set) and permanently delete them, after one confirmation. There is no undo."
        name="dup_delete_extras_btn" />
     </panel>
     <panel

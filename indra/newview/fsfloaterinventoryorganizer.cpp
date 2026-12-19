@@ -149,6 +149,16 @@ namespace
         return false;
     }
 
+    bool is_no_copy(const LLInventoryItem* item)
+    {
+        return !(item->getPermissions().getMaskOwner() & PERM_COPY);
+    }
+
+    bool is_full_perm(const LLInventoryItem* item)
+    {
+        return (item->getPermissions().getMaskOwner() & PERM_ITEM_UNRESTRICTED) == PERM_ITEM_UNRESTRICTED;
+    }
+
     bool has_ancestor_in(const LLUUID& id, const std::set<LLUUID>& folders)
     {
         const LLInventoryObject* obj = gInventory.getObject(id);
@@ -308,7 +318,9 @@ bool FSFloaterInventoryOrganizer::postBuild()
     mMatchCombo = getChild<LLComboBox>("dup_match_combo");
     mSameFolderCheck = getChild<LLCheckBoxCtrl>("dup_same_folder_check");
     mIdenticalOnlyCheck = getChild<LLCheckBoxCtrl>("dup_identical_only_check");
+    mKeepCombo = getChild<LLComboBox>("dup_keep_combo");
     mExcludeNoCopyCheck = getChild<LLCheckBoxCtrl>("dup_exclude_nocopy_check");
+    mExcludeFullPermCheck = getChild<LLCheckBoxCtrl>("dup_exclude_fullperm_check");
     mDupTypeCombo = getChild<LLComboBox>("dup_type_combo");
     mDupKeyword = getChild<LLLineEditor>("dup_keyword");
     mDupDateFrom = getChild<LLLineEditor>("dup_date_from");
@@ -341,7 +353,9 @@ bool FSFloaterInventoryOrganizer::postBuild()
     getChild<LLButton>("dup_clear_filters_btn")->setCommitCallback([this](LLUICtrl*, const LLSD&) { clearDupFilters(); });
     mMatchCombo->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
     mSameFolderCheck->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
+    mKeepCombo->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
     mExcludeNoCopyCheck->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
+    mExcludeFullPermCheck->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
 
     // Filters only narrow down what was found, so they do not search again.
     mDupTypeCombo->setCommitCallback([this](LLUICtrl*, const LLSD&) { refreshDupList(); });
@@ -533,6 +547,13 @@ const FSFloaterInventoryOrganizer::FolderInfo& FSFloaterInventoryOrganizer::getF
             {
                 info.oldest = created;
             }
+            info.newest = std::max(info.newest, created);
+            // A link has the permissions of what it points to, which is not inside.
+            if (!item->getIsLinkType())
+            {
+                info.has_no_copy = info.has_no_copy || is_no_copy(item);
+                info.has_full_perm = info.has_full_perm || is_full_perm(item);
+            }
             parts.push_back("i|" + normalized_name(item->getName()) + "|" + std::to_string((S32)item->getType())
                             + "|" + (asset_id.notNull() ? asset_id.asString() : std::string("?")));
         }
@@ -553,6 +574,9 @@ const FSFloaterInventoryOrganizer::FolderInfo& FSFloaterInventoryOrganizer::getF
             {
                 info.oldest = child.oldest;
             }
+            info.newest = std::max(info.newest, child.newest);
+            info.has_no_copy = info.has_no_copy || child.has_no_copy;
+            info.has_full_perm = info.has_full_perm || child.has_full_perm;
             parts.push_back("f|" + normalized_name(cat->getName()) + "|" + child.signature);
         }
     }
@@ -702,6 +726,12 @@ LLSD FSFloaterInventoryOrganizer::makeRow(const LLUUID& id, const std::string& s
 // Duplicates
 // --------------------------------------------------------------------------
 
+time_t FSFloaterInventoryOrganizer::dupFolderDate(const FolderInfo& info) const
+{
+    // A folder has no date of its own: use the item inside that fits what is kept.
+    return mKeepNewest ? info.newest : info.oldest;
+}
+
 void FSFloaterInventoryOrganizer::findDuplicates()
 {
     mDupList->deleteAllItems();
@@ -725,6 +755,8 @@ void FSFloaterInventoryOrganizer::findDuplicates()
     const bool match_contents = mMatchCombo->getValue().asString() == "contents";
     const bool same_folder_only = mSameFolderCheck->get();
     const bool exclude_no_copy = mExcludeNoCopyCheck->get();
+    const bool exclude_full_perm = mExcludeFullPermCheck->get();
+    mKeepNewest = mKeepCombo->getValue().asString() == "newest";
     const uuid_vec_t skipped_roots = excludedRoots();
 
     std::vector<std::vector<Candidate>> groups;
@@ -741,8 +773,15 @@ void FSFloaterInventoryOrganizer::findDuplicates()
             {
                 continue;
             }
+            // Deleting a folder deletes what is inside it, so a folder holding an excluded
+            // item is left out too. Its other items are still compared one by one.
+            const FolderInfo& info = getFolderInfo(cat->getUUID());
+            if ((exclude_no_copy && info.has_no_copy) || (exclude_full_perm && info.has_full_perm))
+            {
+                continue;
+            }
             const std::string key = cat->getParentUUID().asString() + "|" + normalized_name(cat->getName());
-            neighbours[key].push_back({ cat->getUUID(), getFolderInfo(cat->getUUID()).oldest, true });
+            neighbours[key].push_back({ cat->getUUID(), dupFolderDate(info), true });
         }
 
         std::map<std::string, std::vector<Candidate>> anywhere;
@@ -777,8 +816,7 @@ void FSFloaterInventoryOrganizer::findDuplicates()
             {
                 continue;
             }
-            // No-copy items can be left out: each one is unique and cannot be replaced.
-            if (exclude_no_copy && !(item->getPermissions().getMaskOwner() & PERM_COPY))
+            if ((exclude_no_copy && is_no_copy(item)) || (exclude_full_perm && is_full_perm(item)))
             {
                 continue;
             }
@@ -812,10 +850,19 @@ void FSFloaterInventoryOrganizer::findDuplicates()
         }
     }
 
+    // The copy to keep comes first. Without a known date (such as an empty folder) a copy
+    // goes last, so it is never kept in place of one that has a date.
     for (std::vector<Candidate>& group : groups)
     {
         std::stable_sort(group.begin(), group.end(),
-                         [](const Candidate& a, const Candidate& b) { return a.created < b.created; });
+            [keep_newest = mKeepNewest](const Candidate& a, const Candidate& b)
+            {
+                if ((a.created > 0) != (b.created > 0))
+                {
+                    return a.created > 0;
+                }
+                return keep_newest ? a.created > b.created : a.created < b.created;
+            });
     }
 
     // Everything inside an extra copy of a folder goes with that folder, so it is not
@@ -842,7 +889,7 @@ void FSFloaterInventoryOrganizer::findDuplicates()
         }
     }
 
-    // Put the sets in a steady order: by the oldest copy's name.
+    // Put the sets in a steady order: by the kept copy's name.
     groups.erase(std::remove_if(groups.begin(), groups.end(),
                                 [](const std::vector<Candidate>& g) { return g.size() < 2; }),
                  groups.end());
@@ -859,56 +906,56 @@ void FSFloaterInventoryOrganizer::findDuplicates()
         const S32 group_index = (S32)mGroups.size();
         std::vector<LLUUID>& group = mGroups.emplace_back();
 
-        const LLUUID oldest_id = candidates.front().id;
-        const LLViewerInventoryItem* oldest_item = gInventory.getItem(oldest_id);
-        const LLInventoryObject* oldest_obj = gInventory.getObject(oldest_id);
+        const LLUUID kept_id = candidates.front().id;
+        const LLViewerInventoryItem* kept_item = gInventory.getItem(kept_id);
+        const LLInventoryObject* kept_obj = gInventory.getObject(kept_id);
 
         for (size_t position = 0; position < candidates.size(); ++position)
         {
             const LLUUID id = candidates[position].id;
             const LLInventoryObject* obj = gInventory.getObject(id);
-            if (!obj || !oldest_obj)
+            if (!obj || !kept_obj)
             {
                 continue;
             }
             group.push_back(id);
             mGroupOf[id] = group_index;
 
-            // How this copy compares with the oldest one.
-            std::string match = "match_kept";
+            // How this copy compares with the kept one.
+            std::string match = mKeepNewest ? "match_kept_newest" : "match_kept_oldest";
             std::vector<std::string> differences;
             if (position > 0)
             {
                 const LLViewerInventoryItem* item = gInventory.getItem(id);
-                if (item && oldest_item)
+                if (item && kept_item)
                 {
                     const LLUUID asset = item->getAssetUUID();
-                    const LLUUID oldest_asset = oldest_item->getAssetUUID();
-                    if (asset.notNull() && oldest_asset.notNull())
+                    const LLUUID kept_asset = kept_item->getAssetUUID();
+                    if (asset.notNull() && kept_asset.notNull())
                     {
-                        match = asset == oldest_asset ? "match_identical" : "match_different";
+                        match = asset == kept_asset ? "match_identical" : "match_different";
                     }
                     else
                     {
                         match = "match_unknown";
                     }
-                    if (item->getInventoryType() != oldest_item->getInventoryType())
+                    if (item->getInventoryType() != kept_item->getInventoryType())
                     {
                         differences.push_back(getString("diff_type"));
                     }
-                    if (item->getDescription() != oldest_item->getDescription())
+                    if (item->getDescription() != kept_item->getDescription())
                     {
                         differences.push_back(getString("diff_description"));
                     }
-                    if (item->getCreatorUUID() != oldest_item->getCreatorUUID())
+                    if (item->getCreatorUUID() != kept_item->getCreatorUUID())
                     {
                         differences.push_back(getString("diff_creator"));
                     }
-                    if (item->getPermissions().getMaskOwner() != oldest_item->getPermissions().getMaskOwner())
+                    if (item->getPermissions().getMaskOwner() != kept_item->getPermissions().getMaskOwner())
                     {
                         differences.push_back(getString("diff_permissions"));
                     }
-                    if (item->getPermissions().getMaskNextOwner() != oldest_item->getPermissions().getMaskNextOwner())
+                    if (item->getPermissions().getMaskNextOwner() != kept_item->getPermissions().getMaskNextOwner())
                     {
                         differences.push_back(getString("diff_next_owner"));
                     }
@@ -916,25 +963,25 @@ void FSFloaterInventoryOrganizer::findDuplicates()
                 else
                 {
                     const FolderInfo& info = getFolderInfo(id);
-                    const FolderInfo& oldest_info = getFolderInfo(oldest_id);
-                    if (info.signature != oldest_info.signature)
+                    const FolderInfo& kept_info = getFolderInfo(kept_id);
+                    if (info.signature != kept_info.signature)
                     {
                         match = "match_different";
                     }
                     else
                     {
-                        match = (info.all_known && oldest_info.all_known) ? "match_identical" : "match_same_names";
+                        match = (info.all_known && kept_info.all_known) ? "match_identical" : "match_same_names";
                     }
-                    if (info.items != oldest_info.items || info.folders != oldest_info.folders)
+                    if (info.items != kept_info.items || info.folders != kept_info.folders)
                     {
                         differences.push_back(getString("diff_contents_count"));
                     }
                 }
-                if (obj->getName() != oldest_obj->getName())
+                if (obj->getName() != kept_obj->getName())
                 {
                     differences.push_back(getString("diff_name"));
                 }
-                if (obj->getParentUUID() != oldest_obj->getParentUUID())
+                if (obj->getParentUUID() != kept_obj->getParentUUID())
                 {
                     differences.push_back(getString("diff_folder"));
                 }
@@ -942,8 +989,12 @@ void FSFloaterInventoryOrganizer::findDuplicates()
             mMatchOf[id] = match;
             mDifferencesOf[id] = differences;
 
-            // Sort keys keep each set together with its oldest copy first.
+            // Sort keys keep each set together with its kept copy first.
             LLSD row = makeRow(id, llformat("%08d-%06d", group_index, (S32)position));
+            if (!gInventory.getItem(id))
+            {
+                set_column(row, "acquired", formatDate(dupFolderDate(getFolderInfo(id))));
+            }
             add_column(row, "group", std::to_string(group_index + 1));
             add_column(row, "match", getString(match));
             mDupRows[id] = row;
@@ -971,7 +1022,7 @@ bool FSFloaterInventoryOrganizer::dupRowPasses(const LLUUID& id, const std::stri
         else
         {
             auto info = mFolderInfo.find(id);
-            date = info != mFolderInfo.end() ? info->second.oldest : 0;
+            date = info != mFolderInfo.end() ? dupFolderDate(info->second) : 0;
         }
         // An entry without a known date cannot be shown to be within the range.
         if (date <= 0 || (from > 0 && date < from) || (to > 0 && date > to))
@@ -1032,7 +1083,7 @@ void FSFloaterInventoryOrganizer::refreshDupList()
             }
         }
 
-        // The type and dates pick the extra copies; the oldest copy is then shown too,
+        // The type and dates pick the extra copies; the kept copy is then shown too,
         // for comparison, but a set is left out when none of its extras are shown.
         std::vector<LLUUID> extras;
         for (size_t i = 1; i < group.size(); ++i)
@@ -1049,10 +1100,10 @@ void FSFloaterInventoryOrganizer::refreshDupList()
 
         ++shown_groups;
         shown_extras += (S32)extras.size();
-        auto oldest = mDupRows.find(group.front());
-        if (oldest != mDupRows.end())
+        auto kept = mDupRows.find(group.front());
+        if (kept != mDupRows.end())
         {
-            mDupList->addElement(oldest->second);
+            mDupList->addElement(kept->second);
         }
         for (const LLUUID& id : extras)
         {
@@ -1159,14 +1210,14 @@ void FSFloaterInventoryOrganizer::updateDupDetails()
     else
     {
         const FolderInfo& info = getFolderInfo(id);
-        const std::string acquired = formatDate(info.oldest);
+        const std::string acquired = formatDate(dupFolderDate(info));
         args["[ITEMS]"] = llformat("%d", info.items);
         args["[FOLDERS]"] = llformat("%d", info.folders);
         args["[CREATED]"] = acquired.empty() ? getString("unknown") : acquired;
         args["[CONTENT]"] = getString(info.all_known ? "content_known" : "content_hidden");
         lines.push_back(getString("details_folder_title", args));
         lines.push_back(getString("details_where", args));
-        lines.push_back(getString("details_contents", args));
+        lines.push_back(getString(mKeepNewest ? "details_contents_newest" : "details_contents_oldest", args));
     }
 
     const std::vector<LLUUID>& members = mGroups[group->second];
@@ -1174,9 +1225,9 @@ void FSFloaterInventoryOrganizer::updateDupDetails()
     args["[COPIES]"] = llformat("%d", (S32)members.size());
     if (!members.empty() && members.front() != id)
     {
-        const LLInventoryObject* oldest = gInventory.getObject(members.front());
-        args["[OLDEST_NAME]"] = oldest ? oldest->getName() : std::string();
-        args["[OLDEST_PATH]"] = oldest ? make_inventory_path(oldest->getParentUUID()) : std::string();
+        const LLInventoryObject* kept = gInventory.getObject(members.front());
+        args["[KEPT_NAME]"] = kept ? kept->getName() : std::string();
+        args["[KEPT_PATH]"] = kept ? make_inventory_path(kept->getParentUUID()) : std::string();
         args["[MATCH]"] = getString(mMatchOf[id]);
         lines.push_back(getString("details_compare", args));
 
@@ -1193,7 +1244,7 @@ void FSFloaterInventoryOrganizer::updateDupDetails()
     }
     else
     {
-        lines.push_back(getString("details_oldest", args));
+        lines.push_back(getString("details_kept", args));
     }
 
     mDupDetails->setText(boost::algorithm::join(lines, "\n"));
@@ -1201,7 +1252,7 @@ void FSFloaterInventoryOrganizer::updateDupDetails()
 
 void FSFloaterInventoryOrganizer::selectExtras()
 {
-    // Only what the filters show now, and never the oldest copy of a set.
+    // Only what the filters show now, and never the copy to keep in a set.
     std::set<LLUUID> shown;
     for (LLScrollListItem* row : mDupList->getAllData())
     {

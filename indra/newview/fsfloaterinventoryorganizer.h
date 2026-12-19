@@ -47,9 +47,10 @@ class LLTextEditor;
 // Three tabs:
 // - Duplicates: items that look like copies of each other (same name and type, or the
 //   same contents) and folders that are copies of each other (same name next to each
-//   other, or the same name and the same contents anywhere). Each set lists its oldest
-//   copy first and compares every other copy with it. The results can be narrowed by
-//   type, keyword and acquired date, and the columns after Type can be rearranged by
+//   other, or the same name and the same contents anywhere). Each set lists the copy to
+//   keep first (its oldest or its newest, as chosen) and compares every other copy with
+//   it. No-copy and full permission items can be excluded. The results can be narrowed
+//   by type, keyword and acquired date, and the columns after Type can be rearranged by
 //   dragging their headers.
 // - Demos: items and folders with the word "demo" or "demos" in their name.
 // - Keyword: items and folders whose name contains a given text.
@@ -73,7 +74,10 @@ public:
         S32         items = 0;
         S32         folders = 0;
         time_t      oldest = 0;     // acquired date of the oldest item inside
+        time_t      newest = 0;     // acquired date of the newest item inside
         bool        all_known = true; // false if any item inside hides its asset
+        bool        has_no_copy = false;    // true if any item inside is no-copy
+        bool        has_full_perm = false;  // true if any item inside is full permission
     };
 
 private:
@@ -94,6 +98,7 @@ private:
     void findDuplicates();
     void refreshDupList();
     bool dupRowPasses(const LLUUID& id, const std::string& type_filter, time_t from, time_t to) const;
+    time_t dupFolderDate(const FolderInfo& info) const;
     void onDupSelectionChanged();
     void selectExtras();
     void onDeleteExtras();
@@ -130,7 +135,9 @@ private:
     LLComboBox*         mMatchCombo = nullptr;
     LLCheckBoxCtrl*     mSameFolderCheck = nullptr;
     LLCheckBoxCtrl*     mIdenticalOnlyCheck = nullptr;
+    LLComboBox*         mKeepCombo = nullptr;
     LLCheckBoxCtrl*     mExcludeNoCopyCheck = nullptr;
+    LLCheckBoxCtrl*     mExcludeFullPermCheck = nullptr;
     LLComboBox*         mDupTypeCombo = nullptr;
     LLLineEditor*       mDupKeyword = nullptr;
     LLLineEditor*       mDupDateFrom = nullptr;
@@ -146,13 +153,15 @@ private:
     LLCheckBoxCtrl*     mKeywordRegex = nullptr;
     std::string         mKeywordText;   // the keyword of the last search
 
-    // Each set of duplicates, oldest first, so "Select extra copies" keeps the oldest.
+    // Each set of duplicates, with the copy to keep first: "Select extra copies" never
+    // picks that one.
     std::vector<std::vector<LLUUID>> mGroups;
     std::map<LLUUID, S32>            mGroupOf;      // entry -> index in mGroups
     std::map<LLUUID, std::string>    mMatchOf;      // entry -> match_* string name
-    std::map<LLUUID, std::vector<std::string>> mDifferencesOf; // entry -> what differs from the oldest copy
+    std::map<LLUUID, std::vector<std::string>> mDifferencesOf; // entry -> what differs from the kept copy
     std::map<LLUUID, LLSD>           mDupRows;      // entry -> its list row
     S32                              mDupExtras = 0;
+    bool                             mKeepNewest = false; // as chosen for the last search
     bool                             mDupFullyLoaded = true;
 
     // Columns of the duplicates list. Set, Name and Type stay first; the others can be
