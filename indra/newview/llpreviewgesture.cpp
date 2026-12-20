@@ -27,6 +27,7 @@
 #include "llviewerprecompiledheaders.h"
 #include "llpreviewgesture.h"
 
+#include "fsgesturecomposition.h" // <FS/> Gesture composition notecards
 #include "llagent.h"
 #include "llanimstatelabels.h"
 #include "llanimationstates.h"
@@ -321,6 +322,7 @@ LLPreviewGesture::LLPreviewGesture(const LLSD& key)
     mChatEditor(NULL),
     mSaveBtn(NULL),
     mPreviewBtn(NULL),
+    mExportBtn(NULL), // <FS/> Gesture composition notecards
     mPreviewGesture(NULL),
     mDirty(false)
 {
@@ -479,6 +481,11 @@ bool LLPreviewGesture::postBuild()
     btn = getChild<LLButton>( "preview_btn");
     btn->setClickedCallback(onClickPreview, this);
     mPreviewBtn = btn;
+
+    // <FS> Gesture composition notecards
+    mExportBtn = getChild<LLButton>("export_composition_btn");
+    mExportBtn->setCommitCallback([this](LLUICtrl*, const LLSD&) { FSGestureComposition::create({ mItemUUID }); });
+    // </FS>
 
 
     // Populate the comboboxes
@@ -663,6 +670,7 @@ void LLPreviewGesture::refresh()
         mWaitTimeEditor->setEnabled(false);
         mActiveCheck->setEnabled(false);
         mSaveBtn->setEnabled(false);
+        mExportBtn->setEnabled(false); // <FS/> Gesture composition notecards
 
         // Make sure preview button is enabled, so we can stop it
         // <FS:PP> FIRE-36169 Gestures enable/disable switch
@@ -794,6 +802,10 @@ void LLPreviewGesture::refresh()
 
     // And can only save if changes have been made
     mSaveBtn->setEnabled(mDirty);
+    // <FS> Gesture composition notecards: exports the saved gesture, and only from the agent's own inventory
+    mExportBtn->setEnabled(!mDirty && mObjectUUID.isNull() && item->getAssetUUID().notNull()
+                           && gInventory.isObjectDescendentOf(mItemUUID, gInventory.getRootFolderID()));
+    // </FS>
     addAnimations();
     addSounds();
 }

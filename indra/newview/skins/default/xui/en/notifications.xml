@@ -16028,6 +16028,25 @@ Could not create the UUID report notecard &quot;[NAME]&quot;: [REASON].
   </notification>
   <notification
    icon="alertmodal.tga"
+   name="FSGestureCompositionNothing"
+   type="notify">
+No gestures were found to export.
+  </notification>
+  <notification
+   icon="notify.tga"
+   name="FSGestureCompositionCreated"
+   type="notify">
+Gesture composition notecards created: [COUNT]. Each one is in the same folder as its gesture.
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSGestureCompositionFailed"
+   type="notify">
+    <tag>fail</tag>
+Gesture composition notecards created: [COUNT] of [TOTAL]. These gestures could not be exported:[FAILED]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
    name="FSMCPConfirmAction"
    type="alertmodal">
 An AI agent wants to use [TOOL] ([CATEGORY]):

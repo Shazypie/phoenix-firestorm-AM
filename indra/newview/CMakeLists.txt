@@ -140,6 +140,7 @@ set(viewer_SOURCE_FILES
     fsfloaterimport.cpp
     fsfloaterinventoryfolderpicker.cpp
     fsfloaterinventoryorganizer.cpp
+    fsgesturecomposition.cpp
     fsinventoryuuidreport.cpp
     fsaiassistant.cpp
     fsaiautosuggest.cpp
@@ -1042,6 +1043,7 @@ set(viewer_HEADER_FILES
     fsfloaterimport.h
     fsfloaterinventoryfolderpicker.h
     fsfloaterinventoryorganizer.h
+    fsgesturecomposition.h
     fsinventoryuuidreport.h
     fsaiassistant.h
     fsaiautosuggest.h

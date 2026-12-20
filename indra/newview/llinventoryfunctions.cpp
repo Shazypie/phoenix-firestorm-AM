@@ -43,6 +43,7 @@
 #include "message.h"
 
 // newview includes
+#include "fsgesturecomposition.h" // <FS/> Gesture composition notecards
 #include "fsinventoryuuidreport.h" // <FS> UUID Fetch Report
 #include "llappearancemgr.h"
 #include "llappviewer.h"
@@ -3616,6 +3617,22 @@ void LLInventoryAction::doToSelected(LLInventoryModel* model, LLFolderView* root
             }
         }
         FSInventoryUUIDReport::create(ids);
+        return;
+    }
+    // </FS>
+
+    // <FS> Gesture composition notecards
+    if ("fs_gesture_composition" == action)
+    {
+        uuid_vec_t ids;
+        for (LLFolderViewItem* folder_item : selected_items)
+        {
+            if (auto view_model = dynamic_cast<LLFolderViewModelItemInventory*>(folder_item->getViewModelItem()))
+            {
+                ids.push_back(view_model->getUUID());
+            }
+        }
+        FSGestureComposition::create(ids);
         return;
     }
     // </FS>

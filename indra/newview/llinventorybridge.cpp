@@ -89,6 +89,7 @@
 #include "rlvhandler.h"
 #include "rlvlocks.h"
 // [/RLVa:KB]
+#include "fsgesturecomposition.h" // <FS/> Gesture composition notecards
 // <FS:TT> Client LSL Bridge
 #include "fslslbridge.h"
 #include "aoengine.h"
@@ -5366,6 +5367,14 @@ void LLFolderBridge::buildContextMenuFolderOptions(U32 flags,   menuentry_vec_t&
     const bool is_outfit = (type == LLFolderType::FT_OUTFIT);
 // [/SL:KB]
 
+    // <FS> Gesture composition notecards
+    if (is_agent_inventory && !is_outfit && type != LLFolderType::FT_CURRENT_OUTFIT
+        && FSGestureComposition::folderHasGestures(mUUID))
+    {
+        items.push_back(std::string("Fetch Gestures Composition"));
+    }
+    // </FS>
+
     // Only enable calling-card related options for non-system folders.
     if (!is_system_folder && is_agent_inventory && (mRoot != NULL))
     {
@@ -7820,6 +7829,12 @@ void LLGestureBridge::buildContextMenu(LLMenuGL& menu, U32 flags)
         // <FS:Ansariel> FIRE-5913: Selecting a mix of active and inactive gestures disables both "Activate" / "Deactivate" menu options
         }
         // </FS:Ansariel>
+        // <FS> Gesture composition notecards
+        if (isAgentInventory() && !isLinkedObjectMissing())
+        {
+            items.push_back(std::string("Export Gesture Composition"));
+        }
+        // </FS>
     }
     addLinkReplaceMenuOption(items, disabled_items);
 
