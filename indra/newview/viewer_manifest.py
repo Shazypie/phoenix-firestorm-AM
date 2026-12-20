@@ -1803,10 +1803,17 @@ class Darwin_x86_64_Manifest(ViewerManifest):
         # make sure we don't have stale files laying about
         self.remove(sparsename, finalname)
 
+        # <FS> A universal app with an MCP server for each architecture needs more than 1300 MB.
+        # This is only an upper limit: a sparse image takes up no more than its contents.
+        #self.run_command(['hdiutil', 'create', sparsename,
+        #                  '-volname', volname, '-fs', 'HFS+',
+        #                  '-type', 'SPARSE', '-megabytes', '1300',
+        #                  '-layout', 'SPUD'])
         self.run_command(['hdiutil', 'create', sparsename,
                           '-volname', volname, '-fs', 'HFS+',
-                          '-type', 'SPARSE', '-megabytes', '1300',
+                          '-type', 'SPARSE', '-megabytes', '3000',
                           '-layout', 'SPUD'])
+        # </FS>
 
         # mount the image and get the name of the mount point and device node
         try:
