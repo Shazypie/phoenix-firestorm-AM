@@ -467,6 +467,10 @@ with the same filename but different name
   <texture name="Inv_PhoenixClosed"		file_name="icons/Inv_SysClosed.png" />
   <texture name="Inv_RLVOpen"			file_name="icons/Inv_SysOpen.png" />
   <texture name="Inv_RLVClosed"			file_name="icons/Inv_SysClosed.png" />
+  <!-- <FS> Make Over Studio -->
+  <texture name="Inv_MakeoverOpen"		file_name="icons/Inv_MakeoverOpen.png" />
+  <texture name="Inv_MakeoverClosed"		file_name="icons/Inv_MakeoverClosed.png" />
+  <!-- </FS> -->
 
   <texture name="Inv_SuitcaseOpen"		file_name="icons/Inv_SysOpen.png" />
   <texture name="Inv_SuitcaseClosed"	file_name="icons/Inv_SysClosed.png" />

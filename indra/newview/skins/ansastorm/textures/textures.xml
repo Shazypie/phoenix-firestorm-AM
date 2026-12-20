@@ -87,6 +87,10 @@
 	<texture name="Inv_PhoenixClosed"		file_name="legacy/inv_folder_phoenix.tga" />
 	<texture name="Inv_RLVOpen"				file_name="legacy/inv_folder_RLVa.tga" />
 	<texture name="Inv_RLVClosed"			file_name="legacy/inv_folder_RLVa.tga" />
+	<!-- <FS> Make Over Studio -->
+	<texture name="Inv_MakeoverOpen"		file_name="legacy/inv_folder_makeover.tga" />
+	<texture name="Inv_MakeoverClosed"		file_name="legacy/inv_folder_makeover.tga" />
+	<!-- </FS> -->
 
 	<texture name="Inv_SuitcaseOpen"		file_name="legacy/inv_folder_suitcase.tga" />
 	<texture name="Inv_SuitcaseClosed"		file_name="legacy/inv_folder_suitcase.tga" />

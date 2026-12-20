@@ -4319,6 +4319,10 @@ LLFolderType::EType LLFolderBridge::getPreferredType() const
         if (catName == ROOT_FIRESTORM_FOLDER) preferred_type = LLFolderType::FT_FIRESTORM;
         else if (catName == RLV_ROOT_FOLDER) preferred_type = LLFolderType::FT_RLV;
         else if (catName == "#Phoenix") preferred_type = LLFolderType::FT_PHOENIX;
+        // <FS> Make Over Studio: only the folder at the top of the inventory, not others with that name
+        else if (catName == ROOT_MAKEOVER_FOLDER && cat->getPreferredType() == LLFolderType::FT_NONE
+                 && cat->getParentUUID() == gInventory.getRootFolderID()) preferred_type = LLFolderType::FT_MAKEOVER;
+        // </FS>
         else preferred_type = cat->getPreferredType();
         // </FS:Ansariel>
     }
@@ -5703,7 +5707,8 @@ EInventorySortGroup LLFolderBridge::getSortGroup() const
         if(cat)
         {
             std::string catName(cat->getName());
-            if ((catName == ROOT_FIRESTORM_FOLDER) || (catName == RLV_ROOT_FOLDER) || (catName == "#Phoenix"))
+            if ((catName == ROOT_FIRESTORM_FOLDER) || (catName == RLV_ROOT_FOLDER) || (catName == "#Phoenix")
+                || preferred_type == LLFolderType::FT_MAKEOVER) // <FS/> Make Over Studio
             {
                 return SG_NORMAL_FOLDER;
             }

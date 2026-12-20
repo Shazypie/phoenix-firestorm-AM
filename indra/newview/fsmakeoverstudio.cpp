@@ -57,7 +57,7 @@ static LLPanelInjector<FSPanelMakeoverStudio> t_makeover_studio("fs_makeover_stu
 namespace
 {
     // Folder names are stored in the inventory, so they are not translated.
-    const std::string ROOT_FOLDER_NAME = "Make Over Studio";
+    const std::string ROOT_FOLDER_NAME = ROOT_MAKEOVER_FOLDER;
     const std::string SNAPSHOT_FOLDER_NAME = "~ Outfit before last swap";
 
     const char* const SETTING_ROOT = "FSMakeoverStudioFolder";
