@@ -36,6 +36,7 @@
 #include "llappearancemgr.h"
 #include "llbutton.h"
 #include "llcheckboxctrl.h"
+#include "llinventoryfunctions.h"
 #include "llinventorymodelbackgroundfetch.h"
 #include "llinventoryobserver.h"
 #include "lllineeditor.h"
