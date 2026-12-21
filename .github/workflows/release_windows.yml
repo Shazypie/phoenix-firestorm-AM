@@ -1,6 +1,15 @@
 name: Build Windows release
 on:
   workflow_dispatch:
+    inputs:
+      cpu:
+        description: 'avx2 runs only on CPUs with AVX2 (most PCs since 2013) and is faster; regular runs on every 64-bit CPU; both builds the two installers'
+        type: choice
+        options:
+          - avx2
+          - regular
+          - both
+        default: avx2
 
 permissions:
   contents: read
@@ -11,7 +20,8 @@ jobs:
     uses: ./.github/workflows/build_viewer.yml
     with:
       release_platform: windows
-      # Personal builds: Second Life only, regular (non-AVX2) variant.
+      # Personal builds: Second Life only.
       release_grid: sl
-      release_variant: regular
+      # The build matrix calls the AVX2 variant "avx". Empty builds both variants.
+      release_variant: ${{ inputs.cpu == 'avx2' && 'avx' || inputs.cpu == 'regular' && 'regular' || '' }}
     secrets: inherit
