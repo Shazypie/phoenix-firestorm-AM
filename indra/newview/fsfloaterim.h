@@ -318,6 +318,12 @@ private:
     U32 mEmojiHelperLastCallbackFrame{ 0 };
 
     bool mChatLoadingVisible;
+
+    // The server history sync runs again after each IM. Only the first sync
+    // after the floater opens shows the loading indicator.
+    bool mServiceSyncSeen{ false };
+    bool mServiceHistoryShown{ false };
+    F64 mFirstDrawTime{ 0.0 };
 };
 
 class FSFloaterIMTimer : public LLEventTimer

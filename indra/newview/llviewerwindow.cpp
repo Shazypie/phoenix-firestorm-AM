@@ -1077,10 +1077,26 @@ public:
         }
 
         // <FS:ND> Report amount of failed texture buffer allocations if any.
-        if (LLImageBase::getAllocationErrors())
+        // <FS> Show the count for a while after it changes instead of for the rest of the session.
+        // The images it counts were rejected for bad dimensions or a size over 256 MB, not for low memory.
+        //if (LLImageBase::getAllocationErrors())
+        //{
+        //    addText(xpos, ypos, llformat("# textures discarded due to insufficient memory %ld", LLImageBase::getAllocationErrors()));
+        //}
+        constexpr F32 ALLOCATION_ERROR_DISPLAY_SECONDS = 15.f;
+        static U32 shown_allocation_errors = 0;
+        static LLFrameTimer allocation_error_timer;
+        const U32 allocation_errors = LLImageBase::getAllocationErrors();
+        if (allocation_errors != shown_allocation_errors)
         {
-            addText(xpos, ypos, llformat("# textures discarded due to insufficient memory %ld", LLImageBase::getAllocationErrors()));
+            shown_allocation_errors = allocation_errors;
+            allocation_error_timer.reset();
         }
+        if (allocation_errors && allocation_error_timer.getElapsedTimeF32() < ALLOCATION_ERROR_DISPLAY_SECONDS)
+        {
+            addText(xpos, ypos, llformat("# textures discarded as corrupt or too large %u", allocation_errors));
+        }
+        // </FS>
         // </FS:ND>
     }
 
