@@ -27,6 +27,7 @@
 
 #include "fsnearbychathub.h"
 #include "llagent.h"
+#include "llavataractions.h"
 #include "llavatarname.h"
 #include "llavatarnamecache.h"
 #include "llavatarpropertiesprocessor.h"
@@ -36,6 +37,8 @@
 #include "llgiveinventory.h"
 #include "llimview.h"
 #include "llinventorymodel.h"
+#include "llnotifications.h"
+#include "llnotificationsutil.h"
 #include "llsdutil.h"
 #include "llstatusbar.h"
 #include "lltransactiontypes.h"
@@ -54,6 +57,8 @@ using namespace FSMCPTools;
 namespace
 {
     constexpr size_t MAX_CHAT_BYTES = 1023;
+    constexpr size_t MAX_OFFER_BYTES = 500;
+    constexpr size_t MAX_LURE_BYTES = 120; // a teleport offer holds 254 bytes, with the place's SLURL
     constexpr F32 NAME_TIMEOUT = 10.f;
 
     void require_name(const LLUUID& agent_id)
@@ -284,6 +289,83 @@ namespace
         return result;
     }
 
+    // Another avatar and the message to send along, checked. Returns the avatar's name.
+    std::string invitee(const LLSD& args, LLUUID& id, std::string& message, size_t most = MAX_OFFER_BYTES)
+    {
+        id = args["agent_id"].asUUID();
+        if (id.isNull() || id == gAgentID)
+        {
+            fail("Give another avatar's UUID.");
+        }
+        message = args["message"].asString();
+        if (message.size() > most)
+        {
+            fail(llformat("The message can hold %d bytes.", (S32)most));
+        }
+        const std::string name = avatar_name(id);
+        if (name.empty())
+        {
+            fail("There is no avatar with this UUID, or its name did not load.");
+        }
+        return name;
+    }
+
+    LLSD add_friend(const LLSD& args)
+    {
+        LLUUID id;
+        std::string message;
+        require_name(args["agent_id"].asUUID());
+        const std::string name = invitee(args, id, message);
+        if (LLAvatarTracker::instance().isBuddy(id))
+        {
+            fail(name + " is already your friend.");
+        }
+        // The same as LLAvatarActions::requestFriendship, after its dialog.
+        send_improved_im(id, name, message.empty() ? "Would you be my friend?" : message, IM_ONLINE, IM_FRIENDSHIP_OFFERED,
+                         gInventory.findCategoryUUIDForType(LLFolderType::FT_CALLINGCARD));
+        LLNotificationsUtil::add("FriendshipOffered", llsd::map("TO_NAME", name), llsd::map("from_id", id));
+        return llsd::map("sent_to", name, "note", "They become your friend when they accept.");
+    }
+
+    LLSD offer_teleport(const LLSD& args)
+    {
+        LLUUID id;
+        std::string message;
+        const std::string name = invitee(args, id, message, MAX_LURE_BYTES);
+        region();
+        if (!LLAvatarActions::canOfferTeleport(id))
+        {
+            fail("You can't offer this avatar a teleport. They may be offline, or RLV restrictions hide your location.");
+        }
+        const bool show_name = RlvActions::canShowName(RlvActions::SNC_TELEPORTOFFER, id);
+        LLSD payload = llsd::map("rlv_shownames", !show_name); // as handle_lure() sets it: true hides the name
+        payload["ids"].append(id);
+        send_lures(llsd::map("payload", payload), llsd::map("message", message));
+        return llsd::map("sent_to", show_name ? name : std::string(), "note", "They come to where you are now if they accept.");
+    }
+
+    LLSD request_teleport(const LLSD& args)
+    {
+        LLUUID id;
+        std::string message;
+        const std::string name = invitee(args, id, message);
+        if (gSavedPerAccountSettings.getBOOL("FSRejectTeleportOffersMode"))
+        {
+            fail("Firestorm is set to reject teleport offers, so their answer would not reach you.");
+        }
+        if (!LLAvatarActions::canRequestTeleport(id))
+        {
+            fail("This friend is offline.");
+        }
+        // Answers the viewer's own prompt with its first button.
+        LLNotificationForm form;
+        form.addElement("button", "Yes");
+        LLAvatarActions::teleport_request_callback(llsd::map("form", form.asLLSD(), "substitutions", llsd::map("uuid", id)),
+                                                   llsd::map("Yes", true, "message", message));
+        return llsd::map("sent_to", RlvActions::canShowName(RlvActions::SNC_TELEPORTREQUEST, id) ? name : std::string(),
+                         "note", "If they agree, Firestorm shows the user a teleport offer to accept.");
+    }
+
     LLSD find_avatar(const LLSD& args)
     {
         if (args.has("agent_id"))
@@ -489,6 +571,9 @@ void FSMCPTools::registerSocialTools(Registry& tools)
     tools["send_group_message"] = send_group_message;
     tools["list_friends"] = list_friends;
     tools["get_profile"] = get_profile;
+    tools["add_friend"] = add_friend;
+    tools["offer_teleport"] = offer_teleport;
+    tools["request_teleport"] = request_teleport;
     tools["find_avatar"] = find_avatar;
     tools["find_group"] = find_group;
 

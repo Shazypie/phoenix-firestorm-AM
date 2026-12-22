@@ -45,6 +45,7 @@ class FSAvatarMuteList : public LLSingleton<FSAvatarMuteList>
 public:
     bool isMuted(const LLUUID& avatar_id);
     void setMuted(const LLUUID& avatar_id, bool muted);
+    const std::set<LLUUID>& getMuted();
 
     // Helpers shaped for menu callbacks (boost::bind with an avatar ID)
     static bool isMutedAgent(const LLUUID& avatar_id);

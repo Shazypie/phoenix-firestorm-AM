@@ -38,6 +38,8 @@
 #include "lllandmark.h"
 #include "lllandmarkactions.h"
 #include "lllandmarklist.h"
+#include "lllslconstants.h"
+#include "llnotifications.h"
 #include "llsdutil.h"
 #include "llsdutil_math.h"
 #include "llselectmgr.h"
@@ -317,6 +319,122 @@ namespace
             fail("You are still sitting.");
         }
         return LLSD();
+    }
+
+    // ---- Script dialogs ----
+
+    constexpr size_t MAX_DIALOG_TEXT = 254;
+
+    bool is_script_dialog(const LLNotificationPtr& notification)
+    {
+        return notification && notification->isActive()
+            && (notification->getName() == "ScriptDialog" || notification->getName() == "ScriptDialogGroup");
+    }
+
+    // The buttons the script made, without Firestorm's own Block and Ignore. A text box has one with a special name.
+    LLSD dialog_buttons(const LLNotificationPtr& notification)
+    {
+        LLSD buttons = LLSD::emptyArray();
+        const LLNotificationFormPtr form = notification->getForm();
+        for (S32 i = 0; form && i < form->getNumElements(); ++i)
+        {
+            const LLSD element = form->getElement(i);
+            if (element["type"].asString() == "button" && element["index"].asInteger() >= 0)
+            {
+                buttons.append(element["name"]);
+            }
+        }
+        return buttons;
+    }
+
+    bool has_button(const LLSD& buttons, const std::string& name)
+    {
+        return std::any_of(buttons.beginArray(), buttons.endArray(), [&name](const LLSD& button) { return button.asString() == name; });
+    }
+
+    LLSD list_script_dialogs(const LLSD&)
+    {
+        std::vector<LLNotificationPtr> open;
+        LLNotifications::instance().getChannel("Visible")->forEachNotification([&open](LLNotificationPtr notification)
+        {
+            if (is_script_dialog(notification))
+            {
+                open.push_back(notification);
+            }
+        });
+        std::sort(open.begin(), open.end(), [](const auto& a, const auto& b) { return b->getDate() < a->getDate(); });
+        LLSD dialogs = LLSD::emptyArray();
+        for (const LLNotificationPtr& notification : open)
+        {
+            const LLSD& payload = notification->getPayload();
+            const LLSD& texts = notification->getSubstitutions();
+            LLSD dialog = llsd::map("dialog_id", notification->getID(), "object_id", payload["object_id"], "object_name", payload["object_name"],
+                "owner", texts.has("NAME") ? texts["NAME"] : texts["GROUPNAME"], "yours", payload["own_object"],
+                "text", texts["MESSAGE"], "opened", notification->getDate());
+            const LLSD buttons = dialog_buttons(notification);
+            if (has_button(buttons, TEXTBOX_MAGIC_TOKEN))
+            {
+                dialog["text_box"] = true;
+            }
+            else
+            {
+                dialog["buttons"] = buttons;
+            }
+            dialogs.append(dialog);
+        }
+        return llsd::map("dialogs", dialogs);
+    }
+
+    // Answers as a click in the dialog would, so the viewer's own checks still run and the window closes.
+    LLSD answer_script_dialog(const LLSD& args)
+    {
+        const LLNotificationPtr notification = LLNotifications::instance().find(args["dialog_id"].asUUID());
+        if (!is_script_dialog(notification))
+        {
+            fail("This dialog is not open any more. Use list_script_dialogs.");
+        }
+        const bool ignore = args["ignore"].asBoolean();
+        if ((ignore ? 1 : 0) + (args.has("button") ? 1 : 0) + (args.has("text") ? 1 : 0) != 1)
+        {
+            fail("Give one of button, text or ignore: true.");
+        }
+        LLSD response = notification->getResponseTemplate();
+        if (!ignore)
+        {
+            if (notification->getPayload()["chat_channel"].asInteger() == 0 && RlvActions::hasBehaviour(RLV_BHVR_SENDCHAT))
+            {
+                fail("RLV restrictions stop you from answering this dialog.");
+            }
+            const LLSD buttons = dialog_buttons(notification);
+            const bool text_box = has_button(buttons, TEXTBOX_MAGIC_TOKEN);
+            if (text_box != args.has("text"))
+            {
+                fail(text_box ? "This dialog has a text box. Give text." : "This dialog has buttons. Give button.");
+            }
+            if (text_box)
+            {
+                const std::string text = args["text"].asString();
+                if (text.size() > MAX_DIALOG_TEXT)
+                {
+                    fail("A text box takes at most 254 bytes.");
+                }
+                // true stands for a text box that was sent empty
+                response[TEXTBOX_MAGIC_TOKEN] = text.empty() ? LLSD(true) : LLSD(text);
+            }
+            else
+            {
+                const std::string button = args["button"].asString();
+                // A script can name its button like one of Firestorm's own, which would then be pressed instead.
+                if (!has_button(buttons, button) || button == "Client_Side_Mute" || button == "Client_Side_Ignore")
+                {
+                    fail("This dialog has no button \"" + button + "\". Use the exact text from list_script_dialogs.");
+                }
+                response[button] = true;
+            }
+        }
+        notification->respond(response);
+        return llsd::map("object_name", notification->getPayload()["object_name"], "note",
+            ignore ? "Closed without an answer." : "Sent. If the object opens another dialog, list_script_dialogs shows it.");
     }
 
     LLSD touch(const LLUUID& root_id, const LLSD& args)
@@ -895,6 +1013,8 @@ void FSMCPTools::registerAvatarTools(Registry& tools)
     tools["sit"] = sit;
     tools["stand"] = stand;
     tools["touch_object"] = [](const LLSD& args) { return touch(args["object_id"].asUUID(), args); };
+    tools["list_script_dialogs"] = list_script_dialogs;
+    tools["answer_script_dialog"] = answer_script_dialog;
     tools["play_animation"] = [](const LLSD& args)
     {
         gAgent.sendAnimationRequest(animation_asset(args["item_id"].asUUID()), ANIM_REQUEST_START);

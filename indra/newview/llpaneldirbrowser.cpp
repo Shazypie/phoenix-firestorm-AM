@@ -61,6 +61,7 @@
 #include "llpaneleventinfo.h"
 
 #include "fsfloatersearch.h"
+#include "fsmcptools.h" // <FS> MCP server
 
 std::map<LLUUID, LLPanelDirBrowser*> gDirBrowserInstances;
 
@@ -500,6 +501,7 @@ void LLPanelDirBrowser::processDirPeopleReply(LLMessageSystem *msg, void**)
 void LLPanelDirBrowser::processDirPlacesReply(LLMessageSystem* msg, void**)
 {
     FSPanelSearchPlaces::processSearchReply(msg, nullptr); // <FS:Ansariel> FS legacy search
+    FSMCPTools::onSearchReply(msg, FSMCPTools::SEARCH_PLACES); // <FS> MCP server
 
     LLUUID  agent_id;
     LLUUID  query_id;
@@ -587,6 +589,7 @@ void LLPanelDirBrowser::processDirPlacesReply(LLMessageSystem* msg, void**)
 void LLPanelDirBrowser::processDirEventsReply(LLMessageSystem* msg, void**)
 {
     FSPanelSearchEvents::processSearchReply(msg, nullptr); // <FS:Ansariel> FS legacy search
+    FSMCPTools::onSearchReply(msg, FSMCPTools::SEARCH_EVENTS); // <FS> MCP server
 
     LLUUID agent_id;
     LLUUID query_id;
@@ -710,6 +713,7 @@ void LLPanelDirBrowser::processDirEventsReply(LLMessageSystem* msg, void**)
 void LLPanelDirBrowser::processDirGroupsReply(LLMessageSystem* msg, void**)
 {
     FSPanelSearchGroups::processSearchReply(msg, nullptr); // <FS:Ansariel> FS legacy search
+    FSMCPTools::onSearchReply(msg, FSMCPTools::SEARCH_GROUPS); // <FS> MCP server
 
     S32 i;
 

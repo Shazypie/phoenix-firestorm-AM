@@ -32,6 +32,7 @@ class FSPanelPreferenceMCP : public LLPanelPreference
 public:
     bool postBuild() override;
     void draw() override;
+    void saveSettings() override;
 
 private:
     void refresh() override;
@@ -40,6 +41,7 @@ private:
 
     LLFrameTimer mRefreshTimer;
     std::string mLastActions;
+    boost::signals2::scoped_connection mEnabledConnection;
 };
 
 #endif // FS_PANELPREFERENCEMCP_H

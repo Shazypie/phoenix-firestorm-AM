@@ -131,6 +131,15 @@ bool FSAvatarMuteList::isMuted(const LLUUID& avatar_id)
     return mMuted.find(avatar_id) != mMuted.end();
 }
 
+const std::set<LLUUID>& FSAvatarMuteList::getMuted()
+{
+    if (!mLoaded)
+    {
+        load();
+    }
+    return mMuted;
+}
+
 void FSAvatarMuteList::setMuted(const LLUUID& avatar_id, bool muted)
 {
     if (!canMute(avatar_id))

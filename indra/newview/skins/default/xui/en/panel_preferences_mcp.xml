@@ -36,16 +36,33 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
          name="server"
          top="0"
          width="530">
-            <check_box
-             control_name="FSMCPEnabled"
+            <text
              follows="left|top"
              height="16"
-             label="Let AI agents on this computer use Firestorm (MCP server)"
              layout="topleft"
              left="10"
-             name="FSMCPEnabled"
-             top="15"
-             width="450" />
+             name="enabled_label"
+             top="17"
+             width="370">
+                Let AI agents on this computer use Firestorm (MCP server)
+            </text>
+            <combo_box
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="385"
+             name="enabled"
+             top="12"
+             width="130">
+                <combo_box.item
+                 label="Off"
+                 name="off"
+                 value="off" />
+                <combo_box.item
+                 label="On"
+                 name="on"
+                 value="on" />
+            </combo_box>
             <text
              follows="left|top"
              height="16"

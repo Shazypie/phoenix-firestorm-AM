@@ -1433,6 +1433,12 @@ void FSFloaterInventoryOrganizer::onResultSelectionChanged(ResultList& results)
     results.delete_btn->setEnabled(selected > 0);
 }
 
+// static
+bool FSFloaterInventoryOrganizer::nameHasDemoWord(const std::string& name)
+{
+    return name_has_demo_word(name);
+}
+
 void FSFloaterInventoryOrganizer::findDemos()
 {
     mDemos.ids.clear();

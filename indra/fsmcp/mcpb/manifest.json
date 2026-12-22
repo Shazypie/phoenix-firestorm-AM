@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.3",
+  "name": "firestorm-viewer",
+  "display_name": "Firestorm Viewer",
+  "version": "1.0.0",
+  "description": "Use your running Firestorm viewer in Second Life from Claude.",
+  "long_description": "Connects Claude to the MCP server built into this version of Firestorm.\n\nBefore you start, turn on the MCP server in Firestorm under **Preferences > MCP**, and copy the access token from there.\n\nFirestorm decides what Claude may do. You set each group of tools to Off, Read only, Ask me first or Allow in Preferences > MCP, and Firestorm asks you before anything that needs your approval. This extension only talks to Firestorm on this computer.",
+  "author": { "name": "abhi6774", "url": "https://github.com/abhi6774" },
+  "repository": { "type": "git", "url": "https://github.com/abhi6774/phoenix-firestorm.git" },
+  "icon": "icon.png",
+  "license": "LGPL-2.1-only",
+  "keywords": ["firestorm", "second life", "virtual world"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "FIRESTORM_MCP_PORT": "${user_config.port}",
+        "FIRESTORM_MCP_TOKEN": "${user_config.token}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "get_status", "description": "Login state, grid, region, parcel, position and FPS." }
+  ],
+  "tools_generated": true,
+  "user_config": {
+    "token": {
+      "type": "string",
+      "title": "Access token",
+      "description": "In Firestorm, open Preferences > MCP and press Copy next to the access token.",
+      "sensitive": true,
+      "required": true
+    },
+    "port": {
+      "type": "number",
+      "title": "Port",
+      "description": "The port shown in Firestorm under Preferences > MCP.",
+      "default": 8765,
+      "min": 1,
+      "max": 65535,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}

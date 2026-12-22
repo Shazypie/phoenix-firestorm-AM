@@ -97,6 +97,8 @@ namespace
             FSMCPTools::registerEnvironmentTools(r);
             FSMCPTools::registerTransferTools(r);
             FSMCPTools::registerDisplayTools(r);
+            FSMCPTools::registerSearchTools(r);
+            FSMCPTools::registerFeatureTools(r);
             return r;
         }();
         return tools;

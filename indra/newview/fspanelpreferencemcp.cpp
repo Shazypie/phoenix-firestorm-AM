@@ -41,6 +41,13 @@ bool FSPanelPreferenceMCP::postBuild()
         [this](LLUICtrl*, const LLSD&) { copyText(fillIn("claude_command", true)); });
     getChild<LLUICtrl>("copy_codex")->setCommitCallback(
         [this](LLUICtrl*, const LLSD&) { copyText(fillIn("codex_config", true)); });
+    // Not control_name: a drop-down can't show a Boolean setting that is false, because its text is empty.
+    LLUICtrl* enabled = getChild<LLUICtrl>("enabled");
+    auto show_enabled = [enabled]() { enabled->setValue(gSavedSettings.getBOOL("FSMCPEnabled") ? "on" : "off"); };
+    show_enabled();
+    enabled->setCommitCallback([](LLUICtrl* ctrl, const LLSD&) { gSavedSettings.setBOOL("FSMCPEnabled", ctrl->getValue().asString() == "on"); });
+    mEnabledConnection = gSavedSettings.getControl("FSMCPEnabled")->getSignal()->connect(
+        [show_enabled](LLControlVariable*, const LLSD&, const LLSD&) { show_enabled(); });
     LLUICtrl* folders = getChild<LLUICtrl>("folders");
     folders->setValue(gSavedSettings.getString("FSMCPFolders"));
     folders->setCommitCallback([](LLUICtrl* folders, const LLSD&) { gSavedSettings.setString("FSMCPFolders", folders->getValue().asString()); });
@@ -55,6 +62,14 @@ void FSPanelPreferenceMCP::draw()
         refresh();
     }
     LLPanelPreference::draw();
+}
+
+void FSPanelPreferenceMCP::saveSettings()
+{
+    LLPanelPreference::saveSettings();
+    // Its drop-down has no control_name, so Cancel would not know about it.
+    LLControlVariable* enabled = gSavedSettings.getControl("FSMCPEnabled");
+    mSavedValues[enabled] = enabled->getValue();
 }
 
 void FSPanelPreferenceMCP::refresh()

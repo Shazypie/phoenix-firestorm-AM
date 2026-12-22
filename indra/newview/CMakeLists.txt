@@ -177,11 +177,13 @@ set(viewer_SOURCE_FILES
     fsmcptoolsbuild.cpp
     fsmcptoolsdisplay.cpp
     fsmcptoolsenvironment.cpp
+    fsmcptoolsfeatures.cpp
     fsmcptoolsinventory.cpp
     fsmcptoolsland.cpp
     fsmcptoolsmaterials.cpp
     fsmcptoolsobjects.cpp
     fsmcptoolsscripts.cpp
+    fsmcptoolssearch.cpp
     fsmcptoolssocial.cpp
     fsmcptoolstransfer.cpp
     fsmoneytracker.cpp

@@ -78,6 +78,8 @@ namespace FSMCPTools
     void registerEnvironmentTools(Registry& tools);
     void registerTransferTools(Registry& tools);
     void registerDisplayTools(Registry& tools);
+    void registerSearchTools(Registry& tools);
+    void registerFeatureTools(Registry& tools);
 
     // Runs a tool, then calls done with its result, or with ["error"].
     void run(const std::string& name, const LLSD& args, std::function<void(const LLSD&)> done);
@@ -88,6 +90,8 @@ namespace FSMCPTools
     void onChat(const LLChat& chat);
     void onInstantMessage(const LLSD& message);
     void onParcelAccessList(S32 parcel_id, U32 flags);
+    enum ESearchKind { SEARCH_PLACES, SEARCH_GROUPS, SEARCH_EVENTS };
+    void onSearchReply(LLMessageSystem* msg, ESearchKind kind);
     void addEvent(const std::string& kind, LLSD event);
 
     // ---- For tools ----

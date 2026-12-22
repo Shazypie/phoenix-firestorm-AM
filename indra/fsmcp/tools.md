@@ -2,7 +2,7 @@
 
 This project lets AI agents such as Claude Code, Codex and ChatGPT see, debug and operate a running Firestorm viewer in Second Life, through MCP (Model Context Protocol).
 
-**Status:** all 278 tools are written. Only a few have been tried in a running Firestorm so far.
+**Status:** all 304 tools are written. Only a few have been tried in a running Firestorm so far.
 
 Some tools only open the matching Firestorm window, and the user finishes there: object export and import, mesh and PBR material upload, and buying land.
 
@@ -72,7 +72,9 @@ These work in inventory and directly inside objects.
 - `create_link`
 - `set_item_description`
 - `set_item_permissions`
-- `find_duplicates`
+- `find_duplicates`: copies of items and folders, with the Inventory Organizer's choices of what to keep and leave out
+- `find_demos`
+- `search_inventory_regex`
 - `plan_organization`: preview a tidy-up before anything moves
 - `apply_organization`: run the approved preview
 - `trash_items`
@@ -213,6 +215,7 @@ Covers the Build window's Texture tab. These work on one face, several faces or 
 - `upload_script`
 - `upload_notecard`
 - `upload_folder`: upload every supported file, keeping subfolders
+- `upload_files_to_object`: put scripts, notecards, textures, sounds, animations and materials straight into an object
 - `upload_texture`
 - `upload_sound`
 - `upload_animation`
@@ -232,6 +235,10 @@ Covers the Build window's Texture tab. These work on one face, several faces or 
 - `list_groups`
 - `read_group_chat`
 - `send_group_message`
+- `add_friend`, `offer_teleport`, `request_teleport`
+- `list_quiet_mutes`, `set_quiet_mute`: drop an avatar's IMs, calls and teleport offers without blocking them
+- `get_ai_assistant`: provider, model and switches of Firestorm's own AI assistant, without its keys
+- `suggest_rewrites`, `suggest_replies`, `translate_text`: use that assistant. The text goes to the user's AI provider, never into chat
 
 ## 10. Avatar and movement
 
@@ -249,6 +256,7 @@ Covers the Build window's Texture tab. These work on one face, several faces or 
 - `sit`
 - `stand`
 - `touch_object`
+- `list_script_dialogs`, `answer_script_dialog`: menus and text boxes from vendors, HUDs and doors. Permission requests stay with the user
 - `play_animation`
 - `stop_animation`
 - `set_camera`: point the view at something
@@ -261,6 +269,9 @@ Covers the Build window's Texture tab. These work on one face, several faces or 
 - `add_outfit`: wear another outfit on top of the current one
 - `remove_outfit`: take off only the items that belong to an outfit
 - `save_outfit`: save what is being worn as a new outfit, or update an existing one
+- `list_makeover_presets`, `get_makeover_preset`, `save_makeover_preset`, `delete_makeover_preset`: Make Over Studio presets
+- `set_makeover_role`: choose My Body or Outfit Base
+- `apply_makeover_preset`, `reset_makeover`: replace the outfit, and put the earlier one back
 
 **Clothing and items**
 
@@ -317,8 +328,11 @@ Firestorm always asks the user before running any of these except `get_balance`.
 - `find_uuids_in_scripts`: list UUIDs written in scripts and notecards
 - `preview_texture`: view a texture from its UUID
 - `export_uuid_report`: save item names and UUIDs as a report
+- `create_uuid_notecard`: the UUID Fetch Report, as a notecard
 - `find_avatar`: name to UUID, and back
 - `find_group`: name to UUID, and back
+- `search_places`, `search_groups`, `search_events`: Second Life's own search. For people, use `find_avatar`
+- `get_event_info`
 - `get_region_info`
 - `get_parcel_info`: land details, including land impact used and free
 - `get_land_permissions`: what you may do here, such as build, rez, run scripts, fly or push

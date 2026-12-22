@@ -76,7 +76,42 @@ public sealed class CatalogTests
         foreach (var name in new[] { "pay_avatar", "pay_object", "buy_object", "give_item", "give_folder", "delete_permanently",
             "empty_trash", "buy_land", "abandon_land", "set_for_sale", "deed_to_group", "subdivide_land", "join_land",
             "apply_eep_to_parcel", "apply_eep_to_region", "upload_texture", "upload_sound", "upload_animation",
-            "upload_pbr_material", "upload_mesh", "set_parcel_settings", "set_parcel_access", "set_region_settings" })
+            "upload_pbr_material", "upload_mesh", "upload_files_to_object", "set_parcel_settings", "set_parcel_access", "set_region_settings" })
             Assert.Equal("always", ToolPolicy.All[name].Access);
+    }
+
+    [Fact]
+    public void Anything_that_reaches_others_or_changes_the_user_is_not_read_only()
+    {
+        foreach (var name in new[] { "answer_script_dialog", "add_friend", "offer_teleport", "request_teleport", "set_quiet_mute",
+            "suggest_rewrites", "suggest_replies", "translate_text", "save_makeover_preset", "apply_makeover_preset", "reset_makeover",
+            "delete_makeover_preset", "set_makeover_role", "create_uuid_notecard" })
+            Assert.Equal("change", ToolPolicy.All[name].Access);
+    }
+
+    [Theory]
+    [InlineData("FSAIClaudeAPIKey")]
+    [InlineData("FSAIOpenAIAPIKey")]
+    [InlineData("FSAIGeminiAPIKey")]
+    [InlineData("FSAIKimiAPIKey")]
+    public void Ai_keys_stay_hidden(string setting) =>
+        Assert.Throws<ViewerException>(() => ProtectedData.CheckReadable(setting));
+
+    [Fact]
+    public void The_address_an_ai_key_is_sent_to_cannot_be_changed() =>
+        Assert.Throws<ViewerException>(() => ProtectedData.CheckWritable("FSAIKimiEndpoint"));
+
+    private static string SourceFile([System.Runtime.CompilerServices.CallerFilePath] string path = "") => path;
+
+    // A tool that is only in one half would show up for agents and then fail.
+    [Fact]
+    public void Viewer_and_catalogue_have_the_same_tools()
+    {
+        var newview = Path.Combine(Path.GetDirectoryName(SourceFile())!, "..", "..", "..", "newview");
+        var registered = Directory.GetFiles(newview, "fsmcptools*.cpp")
+            .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "^    tools\\[\"([a-z0-9_]+)\"\\] =",
+                System.Text.RegularExpressions.RegexOptions.Multiline)).Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.Empty(Catalog.Tools.Select(t => t.Name).Except(registered));
+        Assert.Empty(registered.Except(Catalog.Tools.Select(t => t.Name)));
     }
 }

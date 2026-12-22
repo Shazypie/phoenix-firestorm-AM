@@ -25,15 +25,18 @@
 
 #include "fsmcptools.h"
 
+#include "fsfloaterinventoryorganizer.h"
 #include "llagent.h"
 #include "roles_constants.h"
 #include "llavatarname.h"
 #include "llavatarnamecache.h"
 #include "llcachename.h"
+#include "lldate.h"
 #include "llfoldertype.h"
 #include "llinventoryfunctions.h"
 #include "llpermissionsflags.h"
 #include "llinventorymodel.h"
+#include "llregex.h"
 #include "llsdutil.h"
 #include "lltimer.h"
 #include "llviewerfoldertype.h"
@@ -239,36 +242,323 @@ namespace
         gInventory.collectDescendents(folder, folders, items, LLInventoryModel::EXCLUDE_TRASH);
     }
 
-    LLSD find_duplicates(const LLSD& args)
+    // ---- As in the Inventory Organizer ----
+
+    // Outfit links and marketplace listings are not the user's own copies.
+    bool is_listed_elsewhere(const LLUUID& id)
+    {
+        for (LLFolderType::EType type : { LLFolderType::FT_CURRENT_OUTFIT, LLFolderType::FT_MARKETPLACE_LISTINGS })
+        {
+            const LLUUID folder = gInventory.findCategoryUUIDForType(type);
+            if (folder.notNull() && (id == folder || gInventory.isObjectDescendentOf(id, folder)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    std::string plain_name(std::string name)
+    {
+        LLStringUtil::trim(name);
+        LLStringUtil::toLower(name);
+        return name;
+    }
+
+    // Items or folders whose name fits, as rows an agent can pass on to trash_items.
+    LLSD find_names(const LLSD& args, const std::function<bool(const std::string&)>& fits)
     {
         LLInventoryModel::cat_array_t folders;
         LLInventoryModel::item_array_t items;
         items_below(args, folders, items);
-        std::map<std::string, std::vector<LLUUID>> groups;
-        for (const auto& item : items)
-        {
-            // Objects get a new asset each time they are taken, so only same-asset items match.
-            if (!item->getIsLinkType() && item->getAssetUUID().notNull())
-            {
-                groups[llformat("%d/", (S32)item->getType()) + item->getAssetUUID().asString() + "/" + item->getName()].push_back(item->getUUID());
-            }
-        }
+        const std::string type = args["type"].asString();
         const S32 most = limit(args, 100, 500);
         LLSD found = LLSD::emptyArray();
-        for (const auto& [key, list] : groups)
+        S32 total = 0;
+        auto add = [&](const LLInventoryObject* object, bool folder)
         {
-            if (list.size() < 2 || (S32)found.size() >= most)
+            const std::string kind = folder ? "folder" : LLAssetType::lookup(object->getType());
+            if ((type.empty() || type == kind) && fits(object->getName()) && !is_listed_elsewhere(object->getUUID()) && ++total <= most)
+            {
+                found.append(llsd::map("item_id", object->getUUID(), "name", object->getName(), "type", kind,
+                    "path", make_inventory_path(object->getUUID()), "worn", !folder && get_is_item_worn(object->getUUID())));
+            }
+        };
+        for (const auto& folder : folders)
+        {
+            if (!LLFolderType::lookupIsProtectedType(folder->getPreferredType()))
+            {
+                add(folder, true);
+            }
+        }
+        for (const auto& item : items)
+        {
+            if (!item->getIsLinkType())
+            {
+                add(item, false);
+            }
+        }
+        return llsd::map("found", found, "total", total);
+    }
+
+    LLSD find_demos(const LLSD& args)
+    {
+        return find_names(args, FSFloaterInventoryOrganizer::nameHasDemoWord);
+    }
+
+    LLSD search_inventory_regex(const LLSD& args)
+    {
+        boost::regex pattern;
+        try
+        {
+            pattern = boost::regex(args["pattern"].asString(), boost::regex::perl | boost::regex::icase);
+        }
+        catch (const std::exception& e)
+        {
+            fail(std::string("This is not a valid regular expression: ") + e.what());
+        }
+        return find_names(args, [&pattern](const std::string& name) { return ll_regex_search(name, pattern); });
+    }
+
+    // What is inside a folder, to compare folders and choose which copy to keep.
+    struct FolderFacts
+    {
+        std::string contents; // the same for folders with the same contents
+        time_t oldest = 0;
+        time_t newest = 0;
+        bool no_copy = false;
+        bool full_perm = false;
+    };
+
+    void add_date(FolderFacts& facts, time_t oldest, time_t newest)
+    {
+        if (oldest > 0 && (facts.oldest == 0 || oldest < facts.oldest))
+        {
+            facts.oldest = oldest;
+        }
+        facts.newest = llmax(facts.newest, newest);
+    }
+
+    const FolderFacts& folder_facts(const LLUUID& id, std::map<LLUUID, FolderFacts>& known)
+    {
+        const auto found = known.find(id);
+        if (found != known.end())
+        {
+            return found->second;
+        }
+        FolderFacts facts;
+        std::vector<std::string> parts;
+        LLInventoryModel::cat_array_t* folders = nullptr;
+        LLInventoryModel::item_array_t* items = nullptr;
+        gInventory.getDirectDescendentsOf(id, folders, items);
+        if (items)
+        {
+            for (const auto& item : *items)
+            {
+                add_date(facts, item->getCreationDate(), item->getCreationDate());
+                if (!item->getIsLinkType())
+                {
+                    const U32 mask = item->getPermissions().getMaskOwner();
+                    facts.no_copy = facts.no_copy || !(mask & PERM_COPY);
+                    facts.full_perm = facts.full_perm || (mask & PERM_ITEM_UNRESTRICTED) == PERM_ITEM_UNRESTRICTED;
+                }
+                parts.push_back(llformat("i%d/", (S32)item->getType()) + item->getAssetUUID().asString() + "/" + plain_name(item->getName()));
+            }
+        }
+        if (folders)
+        {
+            for (const auto& folder : *folders)
+            {
+                const FolderFacts& below = folder_facts(folder->getUUID(), known);
+                add_date(facts, below.oldest, below.newest);
+                facts.no_copy = facts.no_copy || below.no_copy;
+                facts.full_perm = facts.full_perm || below.full_perm;
+                parts.push_back("f" + plain_name(folder->getName()) + "/" + below.contents);
+            }
+        }
+        std::sort(parts.begin(), parts.end());
+        std::string all = "folder\n"; // never empty: that would make a random ID
+        for (const std::string& each : parts)
+        {
+            all += each + "\n";
+        }
+        facts.contents = LLUUID::generateNewID(all).asString(); // a hash of the text
+        return known[id] = facts;
+    }
+
+    // The start of a day, in UTC.
+    F64 day_from(const LLSD& args, const char* key)
+    {
+        LLDate date;
+        const std::string text = args[key].asString();
+        if (text.size() != 10 || !date.fromString(text + "T00:00:00Z"))
+        {
+            fail(std::string(key) + " is a date such as 2026-01-31.");
+        }
+        return date.secondsSinceEpoch();
+    }
+
+    struct Copy
+    {
+        LLUUID id;
+        time_t acquired = 0;
+        bool folder = false;
+    };
+
+    LLSD find_duplicates(const LLSD& args)
+    {
+        const std::string match = args["match"].asString();
+        const std::string type = args["type"].asString();
+        const std::string text = plain_name(args["text"].asString());
+        const bool keep_newest = args["keep"].asString() == "newest";
+        const bool same_folder = args["same_folder"].asBoolean();
+        const bool skip_no_copy = args["exclude_no_copy"].asBoolean();
+        const bool skip_full_perm = args["exclude_full_perm"].asBoolean();
+        const F64 from = args.has("acquired_from") ? day_from(args, "acquired_from") : 0.0;
+        const F64 until = args.has("acquired_to") ? day_from(args, "acquired_to") + 24.0 * 60.0 * 60.0 : 0.0;
+
+        LLInventoryModel::cat_array_t folders;
+        LLInventoryModel::item_array_t items;
+        items_below(args, folders, items);
+
+        // The copy to keep comes first. One without a known date is never kept in place of one that has a date.
+        auto sort_copies = [keep_newest](std::vector<Copy>& copies)
+        {
+            std::stable_sort(copies.begin(), copies.end(), [keep_newest](const Copy& a, const Copy& b)
+            {
+                if ((a.acquired > 0) != (b.acquired > 0))
+                {
+                    return a.acquired > 0;
+                }
+                return keep_newest ? a.acquired > b.acquired : a.acquired < b.acquired;
+            });
+        };
+
+        std::vector<std::vector<Copy>> groups;
+        uuid_set_t extra_folders;
+        if (args["folders"].asBoolean())
+        {
+            std::map<LLUUID, FolderFacts> known;
+            std::map<std::string, std::vector<Copy>> beside, anywhere;
+            for (const auto& folder : folders)
+            {
+                const FolderFacts& facts = folder_facts(folder->getUUID(), known);
+                // Deleting a folder deletes what is inside, so an excluded item excludes its folder.
+                if (LLFolderType::lookupIsProtectedType(folder->getPreferredType()) || is_listed_elsewhere(folder->getUUID())
+                    || (skip_no_copy && facts.no_copy) || (skip_full_perm && facts.full_perm))
+                {
+                    continue;
+                }
+                beside[folder->getParentUUID().asString() + plain_name(folder->getName())].push_back(
+                    { folder->getUUID(), keep_newest ? facts.newest : facts.oldest, true });
+            }
+            for (const auto& [key, copies] : beside)
+            {
+                if (copies.size() > 1)
+                {
+                    groups.push_back(copies);
+                }
+                else if (!same_folder)
+                {
+                    const LLUUID& id = copies.front().id;
+                    anywhere[folder_facts(id, known).contents + plain_name(gInventory.getCategory(id)->getName())].push_back(copies.front());
+                }
+            }
+            for (const auto& [key, copies] : anywhere)
+            {
+                if (copies.size() > 1)
+                {
+                    groups.push_back(copies);
+                }
+            }
+            for (std::vector<Copy>& copies : groups)
+            {
+                sort_copies(copies);
+                for (size_t i = 1; i < copies.size(); ++i)
+                {
+                    extra_folders.insert(copies[i].id);
+                }
+            }
+        }
+        // What is inside an extra folder goes with it, so it is not listed again.
+        auto in_extra_folder = [&extra_folders](const LLUUID& id)
+        {
+            const LLInventoryObject* object = gInventory.getObject(id);
+            while (object && !extra_folders.empty())
+            {
+                if (extra_folders.count(object->getParentUUID()))
+                {
+                    return true;
+                }
+                object = gInventory.getCategory(object->getParentUUID());
+            }
+            return false;
+        };
+
+        std::map<std::string, std::vector<Copy>> by_key;
+        for (const auto& item : items)
+        {
+            const U32 mask = item->getPermissions().getMaskOwner();
+            // Objects get a new asset each time they are taken, so by default only same-asset items match.
+            if (item->getIsLinkType() || (match != "name" && item->getAssetUUID().isNull()) || is_listed_elsewhere(item->getUUID())
+                || (skip_no_copy && !(mask & PERM_COPY))
+                || (skip_full_perm && (mask & PERM_ITEM_UNRESTRICTED) == PERM_ITEM_UNRESTRICTED))
             {
                 continue;
             }
-            LLSD copies = LLSD::emptyArray();
-            for (const LLUUID& id : list)
+            std::string key = llformat("%d/", match == "name" ? (S32)item->getInventoryType() : (S32)item->getType());
+            key += match == "name" ? plain_name(item->getName())
+                : match == "contents" ? item->getAssetUUID().asString() : item->getAssetUUID().asString() + "/" + item->getName();
+            if (same_folder)
             {
-                copies.append(llsd::map("item_id", id, "path", make_inventory_path(id), "worn", get_is_item_worn(id)));
+                key += "/" + item->getParentUUID().asString();
             }
-            found.append(copies);
+            by_key[key].push_back({ item->getUUID(), item->getCreationDate(), false });
         }
-        return llsd::map("duplicates", found);
+        for (auto& [key, copies] : by_key)
+        {
+            sort_copies(copies);
+            groups.push_back(copies);
+        }
+
+        const S32 most = limit(args, 100, 500);
+        LLSD found = LLSD::emptyArray();
+        S32 total = 0;
+        for (std::vector<Copy>& copies : groups)
+        {
+            copies.erase(std::remove_if(copies.begin(), copies.end(), [&](const Copy& copy) { return in_extra_folder(copy.id); }), copies.end());
+            if (copies.size() < 2 || (!text.empty() && std::none_of(copies.begin(), copies.end(), [&text](const Copy& copy)
+                { return plain_name(gInventory.getObject(copy.id)->getName()).find(text) != std::string::npos; })))
+            {
+                continue;
+            }
+            // Type and dates choose among the extra copies. The one to keep is always listed, to compare.
+            LLSD list = LLSD::emptyArray();
+            for (size_t i = 0; i < copies.size(); ++i)
+            {
+                const Copy& copy = copies[i];
+                const LLInventoryObject* object = gInventory.getObject(copy.id);
+                const std::string kind = copy.folder ? "folder" : LLAssetType::lookup(object->getType());
+                const F64 acquired = (F64)copy.acquired;
+                if (i > 0 && ((!type.empty() && type != kind) || ((from > 0.0 || until > 0.0) && acquired <= 0.0)
+                    || (from > 0.0 && acquired < from) || (until > 0.0 && acquired >= until)))
+                {
+                    continue;
+                }
+                LLSD row = llsd::map("item_id", copy.id, "path", make_inventory_path(copy.id), "type", kind, "keep", i == 0,
+                    "worn", !copy.folder && get_is_item_worn(copy.id));
+                if (acquired > 0.0)
+                {
+                    row["acquired"] = LLDate(acquired);
+                }
+                list.append(row);
+            }
+            if (list.size() > 1 && ++total <= most)
+            {
+                found.append(list);
+            }
+        }
+        return llsd::map("duplicates", found, "total", total);
     }
 
     LLSD plan_organization(const LLSD& args)
@@ -571,6 +861,8 @@ void FSMCPTools::registerInventoryTools(Registry& tools)
     };
     tools["set_item_permissions"] = set_item_permissions;
     tools["find_duplicates"] = find_duplicates;
+    tools["find_demos"] = find_demos;
+    tools["search_inventory_regex"] = search_inventory_regex;
     tools["plan_organization"] = plan_organization;
     tools["apply_organization"] = apply_organization;
     tools["trash_items"] = trash_items;

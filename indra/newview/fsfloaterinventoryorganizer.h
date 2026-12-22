@@ -67,6 +67,9 @@ public:
     bool postBuild() override;
     void onOpen(const LLSD& key) override;
 
+    // True if the name contains the word "demo" or "demos", as the Demos tab looks for it.
+    static bool nameHasDemoWord(const std::string& name);
+
     // Facts about a folder, gathered from everything inside it.
     struct FolderInfo
     {
