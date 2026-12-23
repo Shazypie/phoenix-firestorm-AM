@@ -147,6 +147,10 @@ with the same filename but different name
   <texture name="Checkbox_Slim_On" file_name="widgets/Checkbox_Slim_On.png" preload="true" />
   <texture name="Checkbox_On_Press" file_name="widgets/Checkbox_On_Press.png" preload="true" />
   <texture name="Checkbox_Press" file_name="widgets/Checkbox_Press.png" preload="true" />
+  <!-- <FS> Sliding on/off switch, for a button with is_toggle -->
+  <texture name="Switch_Off" file_name="widgets/Switch_Off.png" preload="true" />
+  <texture name="Switch_On" file_name="widgets/Switch_On.png" preload="true" />
+  <!-- </FS> -->
   <texture name="Check_Mark" file_name="icons/check_mark.png" preload="true" />
 
   <texture name="Checker" file_name="checker.png" preload="false" />

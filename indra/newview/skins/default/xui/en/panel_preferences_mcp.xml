@@ -58,23 +58,26 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              width="370">
                 Let AI agents on this computer use Firestorm (MCP server)
             </text>
-            <combo_box
+            <button
+             control_name="FSMCPEnabled"
              follows="left|top"
-             height="23"
+             height="22"
+             image_color="White"
+             image_color_disabled="White"
+             image_disabled="Switch_Off"
+             image_disabled_selected="Switch_On"
+             image_pressed="Switch_Off"
+             image_pressed_selected="Switch_On"
+             image_selected="Switch_On"
+             image_unselected="Switch_Off"
+             is_toggle="true"
+             label=""
              layout="topleft"
              left="385"
              name="enabled"
-             top="12"
-             width="130">
-                <combo_box.item
-                 label="Off"
-                 name="off"
-                 value="off" />
-                <combo_box.item
-                 label="On"
-                 name="on"
-                 value="on" />
-            </combo_box>
+             tool_tip="Turn the MCP server on or off"
+             top="13"
+             width="44" />
             <text
              follows="left|top"
              height="16"
