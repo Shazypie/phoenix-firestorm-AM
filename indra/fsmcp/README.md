@@ -20,14 +20,17 @@ message on to this server, which still checks the token and permissions and asks
 `indra/fsmcp/mcpb/build.sh` packs it into `indra/fsmcp/dist/firestorm-viewer.mcpb`. That needs Node.js and downloads
 Anthropic's packer. To run its tests: `node --test indra/fsmcp/mcpb/tests/bridge.test.js`
 
-To install it:
-
-1. In Firestorm, open Preferences > MCP, turn on the server and copy the access token.
-2. Open `firestorm-viewer.mcpb` with the Claude desktop app, or choose it under Settings > Extensions >
-   Advanced settings > Install Extension.
-3. Paste the token, check the port, and turn the extension on.
+Mac and Windows builds of the viewer pack it too, next to this server. To install it, turn on the server in Firestorm,
+choose the Claude app in Preferences > MCP > Connect and press Install. Then press Install in Claude, paste the access
+token, which Firestorm copied, check the port and turn the extension on.
 
 After making a new token or changing the port in Firestorm, change it in the extension's settings too.
+
+## Other apps
+
+The same Install button writes this server's address and token into `~/.codex/config.toml` for the ChatGPT desktop app
+and Codex, or into `~/.gemini/settings.json` for Gemini CLI (`AppInstaller.cs`). It keeps the other settings, and the
+previous file as `*.firestorm-backup`. Press Install again after making a new token or changing the port.
 
 License: LGPL-2.1-only, see `LICENSE` in the root of this repository. It uses the packages
 [ModelContextProtocol.AspNetCore](https://github.com/modelcontextprotocol/csharp-sdk) and

@@ -51,6 +51,13 @@ public:
     const std::deque<std::string>& getRecentActions() const { return mRecentActions; }
     std::string getURL() const;
 
+    // Adds this server to an AI app: claude, chatgpt or gemini. The server program does it, so it must be running.
+    bool canInstall() const { return mInstallRequest.isDefined() && isRunning(); }
+    void install(const std::string& app);
+    // What came of the last install.
+    const std::string& getInstallText() const { return mInstallText; }
+    void clearInstallText() { mInstallText.clear(); }
+
     // Replaces the access token. Agents need the new one to connect again.
     static void regenerateToken();
 
@@ -65,12 +72,16 @@ private:
     void call(const LLSD& request);
     void getStatus(const LLSD& request);
     void takeScreenshot(const LLSD& request);
+    void nextInstall(const LLSD& request);
+    void installDone(const LLSD& request);
 
     void onConfirm(const LLSD& request, const LLSD& notification, const LLSD& response);
     void finish(const LLSD& request, bool allowed, const std::string& reason);
 
     LLLeap* mLeap = nullptr; // deletes itself when the server exits; check with isRunning()
     std::string mStatusText;
+    LLSD mInstallRequest; // the server's open "nextInstall" request, answered when the user presses Install
+    std::string mInstallText;
     std::deque<std::string> mRecentActions;
 };
 

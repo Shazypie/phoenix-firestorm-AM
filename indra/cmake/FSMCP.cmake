@@ -62,7 +62,25 @@ if(FS_MCP_SERVER)
     endif()
   endforeach()
 
+  # The extension for the Claude app is a zip file. The viewer opens it from Preferences > MCP > Connect.
+  if(WINDOWS OR DARWIN)
+    set(fs_mcp_extension "${CMAKE_BINARY_DIR}/fsmcp-extension")
+    file(REMOVE_RECURSE "${fs_mcp_extension}")
+    file(COPY "${FS_MCP_SOURCE_DIR}/mcpb/manifest.json" "${FS_MCP_SOURCE_DIR}/mcpb/server"
+      "${FS_MCP_SOURCE_DIR}/../../LICENSE" DESTINATION "${fs_mcp_extension}")
+    configure_file("${FS_MCP_SOURCE_DIR}/../newview/icons/release/firestorm_256.png" "${fs_mcp_extension}/icon.png" COPYONLY)
+    execute_process(
+      COMMAND "${CMAKE_COMMAND}" -E tar cf "${FS_MCP_OUTPUT_DIR}/firestorm-viewer.mcpb" --format=zip
+        manifest.json server LICENSE icon.png
+      WORKING_DIRECTORY "${fs_mcp_extension}"
+      RESULT_VARIABLE result)
+    if(NOT result EQUAL 0)
+      message(FATAL_ERROR "The Claude extension could not be packed")
+    endif()
+  endif()
+
   # Configure again, and so rebuild the server, when its source changes.
-  file(GLOB fs_mcp_sources CONFIGURE_DEPENDS "${FS_MCP_SOURCE_DIR}/src/FirestormMcp/*.cs*")
+  file(GLOB fs_mcp_sources CONFIGURE_DEPENDS "${FS_MCP_SOURCE_DIR}/src/FirestormMcp/*.cs*"
+    "${FS_MCP_SOURCE_DIR}/mcpb/manifest.json" "${FS_MCP_SOURCE_DIR}/mcpb/server/*.js")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${fs_mcp_sources})
 endif()

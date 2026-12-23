@@ -20,6 +20,7 @@ catch (IOException e)
     return 1;
 }
 await viewer.RequestAsync("FSMCP", "serverStatus", new() { ["running"] = true, ["message"] = app.Urls.First() + "/mcp" });
+_ = AppInstaller.RunAsync(viewer, config);
 await viewer.Closed;
 await app.StopAsync();
 return 0;

@@ -440,6 +440,9 @@ jobs:
       - name: Test the MCP server
         run: dotnet test indra/fsmcp/tests/FirestormMcp.Tests -p:Platform=AnyCPU
         shell: bash
+      - name: Test the Claude extension
+        run: node --test indra/fsmcp/mcpb/tests/bridge.test.js
+        shell: bash
       - name: Configure
         id: configure
         run: |

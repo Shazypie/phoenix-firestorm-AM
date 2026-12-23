@@ -78,7 +78,7 @@ class ViewerManifest(LLManifest,FSViewerManifest):
             with self.prefix(src=mcp_dir, dst="mcp"):
                 for folder, _, files in os.walk(mcp_dir):
                     for name in files:
-                        if name in ('FirestormMcp', 'FirestormMcp.exe'):
+                        if name in ('FirestormMcp', 'FirestormMcp.exe', 'firestorm-viewer.mcpb'):
                             self.path(os.path.relpath(os.path.join(folder, name), mcp_dir))
         # </FS>
 

@@ -15,7 +15,7 @@ Tools without a description do what their name says.
 - Set each tool category to Off, Read only, Ask me first or Allow
 - Choose which folders on the computer agents may use
 - See recent agent actions
-- Setup guides for Claude Code, Codex and ChatGPT
+- Install Firestorm in the Claude app, the ChatGPT app and Codex, or Gemini CLI, with setup help for the others
 
 ## 1. Session and debugging
 

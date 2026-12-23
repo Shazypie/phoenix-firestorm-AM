@@ -97,6 +97,10 @@ FSMCPServer::FSMCPServer()
         &FSMCPServer::getStatus, need_reply);
     add("takeScreenshot", "Save a PNG of the window to [\"filename\"], with the interface if [\"show_ui\"]",
         &FSMCPServer::takeScreenshot, llsd::map("filename", LLSD(), "reply", LLSD()));
+    add("nextInstall", "Reply with the [\"app\"] to install this server in, once the user asks for it",
+        &FSMCPServer::nextInstall, need_reply);
+    add("installDone", "Show the user the [\"message\"] about an install",
+        &FSMCPServer::installDone, llsd::map("message", LLSD(), "reply", LLSD()));
 }
 
 // static
@@ -173,6 +177,8 @@ void FSMCPServer::stop()
         delete mLeap; // also ends the server process
     }
     mLeap = nullptr;
+    mInstallRequest = LLSD();
+    mInstallText.clear();
     FSMCPTools::watchPeople(false);
     mStatusText = "Off";
 }
@@ -360,4 +366,26 @@ void FSMCPServer::takeScreenshot(const LLSD& request)
         gViewerWindow->getWindowWidthRaw(), gViewerWindow->getWindowHeightRaw(),
         show_ui, show_ui, false, show_ui,
         LLSnapshotModel::SNAPSHOT_TYPE_COLOR, LLSnapshotModel::SNAPSHOT_FORMAT_PNG);
+}
+
+void FSMCPServer::nextInstall(const LLSD& request)
+{
+    mInstallRequest = request;
+}
+
+void FSMCPServer::installDone(const LLSD& request)
+{
+    Response response(LLSD(), request);
+    mInstallText = request["message"].asString();
+}
+
+void FSMCPServer::install(const std::string& app)
+{
+    if (canInstall())
+    {
+        const LLSD request = mInstallRequest;
+        mInstallRequest = LLSD();
+        mInstallText = "Installing...";
+        sendReply(llsd::map("app", app), request);
+    }
 }

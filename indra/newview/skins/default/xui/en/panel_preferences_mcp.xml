@@ -12,6 +12,18 @@
     <panel.string name="stopped">
         The server stopped. Turn it off and on again, or see the Firestorm log.
     </panel.string>
+    <panel.string name="install_off">
+        Turn on the MCP server on the Server tab first.
+    </panel.string>
+    <panel.string name="install_claude">
+        Opens the install window in the Claude app and copies the access token. Press Install there, then paste the token.
+    </panel.string>
+    <panel.string name="install_chatgpt">
+        Adds Firestorm and its access token to ~/.codex/config.toml, which the ChatGPT desktop app and Codex share. ChatGPT on the web can't reach this computer.
+    </panel.string>
+    <panel.string name="install_gemini">
+        Adds Firestorm and its access token to ~/.gemini/settings.json for Gemini CLI. The Gemini website can't reach this computer.
+    </panel.string>
     <panel.string name="claude_command">claude mcp add --transport http firestorm [URL] --header "Authorization: Bearer [TOKEN]"</panel.string>
     <panel.string name="codex_config" xml:space="preserve">[mcp_servers.firestorm]
 url = "[URL]"
@@ -787,8 +799,59 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              height="16"
              layout="topleft"
              left="10"
+             name="install_label"
+             top="17"
+             width="130">
+                Install Firestorm in:
+            </text>
+            <combo_box
+             follows="left|top"
+             height="23"
+             layout="topleft"
+             left="145"
+             name="install_app"
+             top="12"
+             width="190">
+                <combo_box.item
+                 label="Claude app"
+                 name="claude"
+                 value="claude" />
+                <combo_box.item
+                 label="ChatGPT app and Codex"
+                 name="chatgpt"
+                 value="chatgpt" />
+                <combo_box.item
+                 label="Gemini CLI"
+                 name="gemini"
+                 value="gemini" />
+            </combo_box>
+            <button
+             follows="left|top"
+             height="23"
+             label="Install"
+             layout="topleft"
+             left="345"
+             name="install"
+             top="12"
+             width="100" />
+            <text
+             follows="left|top"
+             height="48"
+             layout="topleft"
+             left="10"
+             name="install_text"
+             top="45"
+             width="500"
+             word_wrap="true">
+                Turn on the MCP server on the Server tab first.
+            </text>
+            <text
+             follows="left|top"
+             height="16"
+             layout="topleft"
+             left="10"
              name="claude_label"
-             top="15"
+             top="110"
              width="500">
                 Claude Code: copy this command and run it in a terminal.
             </text>
@@ -800,7 +863,7 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              left="10"
              max_length="65536"
              name="claude_text"
-             top="35"
+             top="130"
              width="505"
              word_wrap="true" />
             <button
@@ -810,7 +873,7 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              layout="topleft"
              left="10"
              name="copy_claude"
-             top="95"
+             top="190"
              width="130" />
             <text
              follows="left|top"
@@ -818,9 +881,9 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              layout="topleft"
              left="10"
              name="codex_label"
-             top="135"
+             top="230"
              width="500">
-                Codex: copy this into ~/.codex/config.toml, then restart Codex.
+                Codex by hand: copy this into ~/.codex/config.toml, then restart Codex.
             </text>
             <text_editor
              enabled="false"
@@ -830,7 +893,7 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              left="10"
              max_length="65536"
              name="codex_text"
-             top="155"
+             top="250"
              width="505"
              word_wrap="true" />
             <button
@@ -840,39 +903,30 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              layout="topleft"
              left="10"
              name="copy_codex"
-             top="230"
+             top="325"
              width="130" />
             <text
              follows="left|top"
-             height="16"
-             layout="topleft"
-             left="10"
-             name="chatgpt_label"
-             top="270"
-             width="500">
-                ChatGPT
-            </text>
-            <text
-             follows="left|top"
-             height="80"
+             height="64"
              layout="topleft"
              left="10"
              name="chatgpt_text"
-             top="290"
+             top="365"
              width="500"
              parse_urls="true"
              word_wrap="true">
-                ChatGPT cannot reach this computer directly. Set up the OpenAI Secure MCP Tunnel and point it at the address shown on the Server tab, with the access token. Then add a connector in ChatGPT and choose Tunnel. Your ChatGPT plan may limit it to reading. Guide: https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
+                ChatGPT on the web needs the OpenAI Secure MCP Tunnel, pointed at the address on the Server tab with the access token. Guide: https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
             </text>
             <text
              follows="left|top"
-             height="16"
+             height="30"
              layout="topleft"
              left="10"
              name="copy_note"
-             top="385"
-             width="500">
-                The copied text contains your access token. Keep it private.
+             top="440"
+             width="500"
+             word_wrap="true">
+                Copied text and installed settings contain your access token. Keep it private, and install again after making a new one.
             </text>
         </panel>
     </tab_container>

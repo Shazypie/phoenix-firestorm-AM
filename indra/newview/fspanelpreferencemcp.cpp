@@ -41,6 +41,29 @@ bool FSPanelPreferenceMCP::postBuild()
         [this](LLUICtrl*, const LLSD&) { copyText(fillIn("claude_command", true)); });
     getChild<LLUICtrl>("copy_codex")->setCommitCallback(
         [this](LLUICtrl*, const LLSD&) { copyText(fillIn("codex_config", true)); });
+    LLUICtrl* install_app = getChild<LLUICtrl>("install_app");
+    install_app->setValue("claude");
+    install_app->setCommitCallback([this](LLUICtrl*, const LLSD&)
+        {
+            if (FSMCPServer::get())
+            {
+                FSMCPServer::get()->clearInstallText();
+            }
+            refresh();
+        });
+    getChild<LLUICtrl>("install")->setCommitCallback([this, install_app](LLUICtrl*, const LLSD&)
+        {
+            const std::string app = install_app->getValue().asString();
+            if (FSMCPServer* server = FSMCPServer::get())
+            {
+                if (app == "claude")
+                {
+                    copyText(gSavedSettings.getString("FSMCPToken")); // Claude asks for it
+                }
+                server->install(app);
+            }
+            refresh();
+        });
     // Not control_name: a drop-down can't show a Boolean setting that is false, because its text is empty.
     LLUICtrl* enabled = getChild<LLUICtrl>("enabled");
     auto show_enabled = [enabled]() { enabled->setValue(gSavedSettings.getBOOL("FSMCPEnabled") ? "on" : "off"); };
@@ -91,6 +114,15 @@ void FSPanelPreferenceMCP::refresh()
     }
     getChild<LLUICtrl>("claude_text")->setValue(fillIn("claude_command", false));
     getChild<LLUICtrl>("codex_text")->setValue(fillIn("codex_config", false));
+
+    const bool can_install = server && server->canInstall();
+    getChildView("install")->setEnabled(can_install);
+    std::string install_text = server ? server->getInstallText() : std::string();
+    if (install_text.empty())
+    {
+        install_text = getString(can_install ? "install_" + getChild<LLUICtrl>("install_app")->getValue().asString() : std::string("install_off"));
+    }
+    getChild<LLUICtrl>("install_text")->setValue(install_text);
 
     std::string actions;
     if (server)
