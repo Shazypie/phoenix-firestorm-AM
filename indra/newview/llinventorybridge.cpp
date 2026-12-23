@@ -89,6 +89,8 @@
 #include "rlvhandler.h"
 #include "rlvlocks.h"
 // [/RLVa:KB]
+#include "fsgesturecomposition.h" // <FS/> Gesture composition notecards
+#include "fsdownloadtopc.h" // <FS/> Download to PC
 // <FS:TT> Client LSL Bridge
 #include "fslslbridge.h"
 #include "aoengine.h"
@@ -949,6 +951,15 @@ void LLInvFVBridge::getClipboardEntries(bool show_asset_id,
             && !gInventory.isObjectDescendentOf(mUUID, gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH)))
         {
             items.push_back(std::string("Fetch UUID Report"));
+        }
+        // </FS>
+
+        // <FS> Download to PC: save items you created, or a folder holding some, to this computer
+        if (is_agent_inventory && !single_folder_root
+            && !gInventory.isObjectDescendentOf(mUUID, gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH))
+            && FSDownloadToPC::canDownload(mUUID))
+        {
+            items.push_back(std::string("Download to PC"));
         }
         // </FS>
 
@@ -4319,6 +4330,10 @@ LLFolderType::EType LLFolderBridge::getPreferredType() const
         if (catName == ROOT_FIRESTORM_FOLDER) preferred_type = LLFolderType::FT_FIRESTORM;
         else if (catName == RLV_ROOT_FOLDER) preferred_type = LLFolderType::FT_RLV;
         else if (catName == "#Phoenix") preferred_type = LLFolderType::FT_PHOENIX;
+        // <FS> Make Over Studio: only the folder at the top of the inventory, not others with that name
+        else if (catName == ROOT_MAKEOVER_FOLDER && cat->getPreferredType() == LLFolderType::FT_NONE
+                 && cat->getParentUUID() == gInventory.getRootFolderID()) preferred_type = LLFolderType::FT_MAKEOVER;
+        // </FS>
         else preferred_type = cat->getPreferredType();
         // </FS:Ansariel>
     }
@@ -5362,6 +5377,14 @@ void LLFolderBridge::buildContextMenuFolderOptions(U32 flags,   menuentry_vec_t&
     const bool is_outfit = (type == LLFolderType::FT_OUTFIT);
 // [/SL:KB]
 
+    // <FS> Gesture composition notecards
+    if (is_agent_inventory && !is_outfit && type != LLFolderType::FT_CURRENT_OUTFIT
+        && FSGestureComposition::folderHasGestures(mUUID))
+    {
+        items.push_back(std::string("Fetch Gestures Composition"));
+    }
+    // </FS>
+
     // Only enable calling-card related options for non-system folders.
     if (!is_system_folder && is_agent_inventory && (mRoot != NULL))
     {
@@ -5703,7 +5726,8 @@ EInventorySortGroup LLFolderBridge::getSortGroup() const
         if(cat)
         {
             std::string catName(cat->getName());
-            if ((catName == ROOT_FIRESTORM_FOLDER) || (catName == RLV_ROOT_FOLDER) || (catName == "#Phoenix"))
+            if ((catName == ROOT_FIRESTORM_FOLDER) || (catName == RLV_ROOT_FOLDER) || (catName == "#Phoenix")
+                || preferred_type == LLFolderType::FT_MAKEOVER) // <FS/> Make Over Studio
             {
                 return SG_NORMAL_FOLDER;
             }
@@ -7815,6 +7839,12 @@ void LLGestureBridge::buildContextMenu(LLMenuGL& menu, U32 flags)
         // <FS:Ansariel> FIRE-5913: Selecting a mix of active and inactive gestures disables both "Activate" / "Deactivate" menu options
         }
         // </FS:Ansariel>
+        // <FS> Gesture composition notecards
+        if (isAgentInventory() && !isLinkedObjectMissing())
+        {
+            items.push_back(std::string("Export Gesture Composition"));
+        }
+        // </FS>
     }
     addLinkReplaceMenuOption(items, disabled_items);
 

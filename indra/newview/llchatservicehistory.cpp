@@ -68,7 +68,7 @@ using namespace LLChatServiceHistoryCore;
 
 const char* const LIST_CAP = "PersistentChatConversationsRequest";
 const char* const HISTORY_CAP = "PersistentChatHistoryRequest";
-const char* const ENABLED_SETTING = "ChatServiceEnabled";
+//const char* const ENABLED_SETTING = "ChatServiceEnabled"; // <FS/> Unused: the Chat Service history is disabled
 const char* const INDEX_NAME = "chat_service_index.csv";
 const char* const STATE_NAME = "chat_service_state.xml";
 const char* const PENDING_NAME = "(name pending)";
@@ -2284,7 +2284,10 @@ void LLChatServiceHistory::start()
 
     ++sRuntime.epoch;
     sRuntime.running = true;
-    sRuntime.rollout = gSavedSettings.getBOOL(ENABLED_SETTING);
+    // <FS> Privacy: never download or show direct-message history from the Chat Service
+    //sRuntime.rollout = gSavedSettings.getBOOL(ENABLED_SETTING);
+    sRuntime.rollout = false;
+    // </FS>
     sRuntime.account_chat_dir = gDirUtilp
         ? gDirUtilp->getExpandedFilename(LL_PATH_PER_ACCOUNT_CHAT_LOGS, "") : std::string();
     sRuntime.agent_id = gAgentID;

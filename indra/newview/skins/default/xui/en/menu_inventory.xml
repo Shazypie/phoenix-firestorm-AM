@@ -812,6 +812,26 @@
          parameter="fs_uuid_report" />
     </menu_item_call>
     <!-- </FS> -->
+    <!-- <FS> Gesture composition notecards -->
+    <menu_item_call
+     label="Fetch Gestures Composition"
+     layout="topleft"
+     name="Fetch Gestures Composition">
+        <menu_item_call.on_click
+         function="Inventory.DoToSelected"
+         parameter="fs_gesture_composition" />
+    </menu_item_call>
+    <!-- </FS> -->
+    <!-- <FS> Download to PC -->
+    <menu_item_call
+     label="Download to PC..."
+     layout="topleft"
+     name="Download to PC">
+        <menu_item_call.on_click
+         function="Inventory.DoToSelected"
+         parameter="fs_download_to_pc" />
+    </menu_item_call>
+    <!-- </FS> -->
     <menu_item_call
      label="Restore to Last Position"
      layout="topleft"
@@ -1107,6 +1127,16 @@
          function="Inventory.DoToSelected"
          parameter="play" />
     </menu_item_call>
+    <!-- <FS> Gesture composition notecards -->
+    <menu_item_call
+     label="Export Composition to Notecard"
+     layout="topleft"
+     name="Export Gesture Composition">
+        <menu_item_call.on_click
+         function="Inventory.DoToSelected"
+         parameter="fs_gesture_composition" />
+    </menu_item_call>
+    <!-- </FS> -->
     <menu_item_call
      label="Activate"
      layout="topleft"

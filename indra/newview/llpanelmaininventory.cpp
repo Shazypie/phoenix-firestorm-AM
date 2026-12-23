@@ -79,6 +79,7 @@ const std::string ALL_ITEMS("All Items");
 const std::string RECENT_ITEMS("Recent Items");
 const std::string WORN_ITEMS("Worn Items");
 const std::string FAVORITES("Favorites");
+const std::string MY_CREATIONS("My Creations"); // <FS/> My Creations tab
 
 static LLPanelInjector<LLPanelMainInventory> t_inventory("panel_main_inventory");
 
@@ -351,6 +352,34 @@ bool LLPanelMainInventory::postBuild()
         favorites_filter.markDefault();
         mFavoritesPanel->setSelectCallback(boost::bind(&LLPanelMainInventory::onSelectionChange, this, mFavoritesPanel, _1, _2));
     }
+
+    // <FS> My Creations tab: only what you created or uploaded, kept in its folders; not every skin has it
+    mMyCreationsPanel = findChild<LLInventoryPanel>(MY_CREATIONS);
+    if (mMyCreationsPanel)
+    {
+        mMyCreationsPanel->setSortOrder(gSavedSettings.getU32(LLInventoryPanel::DEFAULT_SORT_ORDER));
+        mMyCreationsPanel->setShowFolderState(LLInventoryFilter::SHOW_NON_EMPTY_FOLDERS);
+        LLInventoryFilter& creations_filter = mMyCreationsPanel->getFilter();
+        creations_filter.setFilterCreator(LLInventoryFilter::FILTERCREATOR_SELF);
+        creations_filter.markDefault();
+        mMyCreationsPanel->setSelectCallback(boost::bind(&LLPanelMainInventory::onSelectionChange, this, mMyCreationsPanel, _1, _2));
+    }
+
+    // Quick date filter on the header: items newer or older than some hours or days
+    mDateDirectionCombo = findChild<LLComboBox>("fs_date_direction_combo");
+    mDateAmountSpinner = findChild<LLSpinCtrl>("fs_date_amount_spinner");
+    mDateUnitCombo = findChild<LLComboBox>("fs_date_unit_combo");
+    if (mDateDirectionCombo && mDateAmountSpinner && mDateUnitCombo)
+    {
+        mDateDirectionCombo->setCommitCallback(boost::bind(&LLPanelMainInventory::onQuickDateFilterChanged, this));
+        mDateAmountSpinner->setCommitCallback(boost::bind(&LLPanelMainInventory::onQuickDateFilterChanged, this));
+        mDateUnitCombo->setCommitCallback(boost::bind(&LLPanelMainInventory::onQuickDateFilterChanged, this));
+        if (LLButton* reset_btn = findChild<LLButton>("fs_date_reset_btn"))
+        {
+            reset_btn->setClickedCallback(boost::bind(&LLPanelMainInventory::onQuickDateFilterReset, this));
+        }
+    }
+    // </FS>
 
     // <FS:Ansariel> Only if we actually have it!
     //mSearchTypeCombo  = getChild<LLComboBox>("search_type");
@@ -775,7 +804,10 @@ void LLPanelMainInventory::resetFilters()
     //getCurrentFilter().resetDefault();
     LLInventoryFilter& filter = getCurrentFilter();
     filter.resetDefault();
-    filter.setFilterCreator(LLInventoryFilter::FILTERCREATOR_ALL);
+    // <FS> The My Creations tab keeps showing only your own creations
+    //filter.setFilterCreator(LLInventoryFilter::FILTERCREATOR_ALL);
+    filter.setFilterCreator(getActivePanel() == mMyCreationsPanel ? LLInventoryFilter::FILTERCREATOR_SELF : LLInventoryFilter::FILTERCREATOR_ALL);
+    // </FS>
     filter.setSearchType(LLInventoryFilter::SEARCHTYPE_NAME);
     filter.setFilterPermissions(PERM_NONE); // <FS:Zi> FIRE-1175 - Filter Permissions Menu
     getActivePanel()->updateShowInboxFolder(gSavedSettings.getBOOL("FSShowInboxFolder"));
@@ -790,6 +822,65 @@ void LLPanelMainInventory::resetFilters()
     setFilterTextFromFilter();
     FSInventoryCustomTabs::notifyFilterStateChanged(this); // <FS:PP> FIRE-35598: Custom filters in inventory (feature idea: Catznip)
 }
+
+// <FS> Quick date filter
+void LLPanelMainInventory::onQuickDateFilterChanged()
+{
+    if (!mActivePanel || !mDateDirectionCombo || !mDateAmountSpinner || !mDateUnitCombo)
+    {
+        return;
+    }
+    const U32 amount = (U32)llmax(0, mDateAmountSpinner->getValue().asInteger());
+    const U32 hours = (mDateUnitCombo->getValue().asString() == "days") ? amount * 24 : amount;
+    LLInventoryFilter& filter = getCurrentFilter();
+    filter.setDateSearchDirection(mDateDirectionCombo->getValue().asString() == "older"
+        ? LLInventoryFilter::FILTERDATEDIRECTION_OLDER : LLInventoryFilter::FILTERDATEDIRECTION_NEWER);
+    filter.setHoursAgo(hours);
+
+    if (LLFloaterInventoryFinder* finder = getFinder())
+    {
+        finder->updateElementsFromFilter();
+    }
+    setFilterTextFromFilter();
+}
+
+void LLPanelMainInventory::onQuickDateFilterReset()
+{
+    if (!mActivePanel)
+    {
+        return;
+    }
+    LLInventoryFilter& filter = getCurrentFilter();
+    filter.setHoursAgo(0);
+    filter.setDateSearchDirection(LLInventoryFilter::FILTERDATEDIRECTION_NEWER);
+    if (mActivePanel == mRecentPanel)
+    {
+        filter.setDateRangeLastLogoff(true); // the Recent tab normally shows what arrived since you logged off
+    }
+    updateQuickDateFilter();
+
+    if (LLFloaterInventoryFinder* finder = getFinder())
+    {
+        finder->updateElementsFromFilter();
+    }
+    setFilterTextFromFilter();
+}
+
+// Shows the date filter of the active tab in the header controls.
+void LLPanelMainInventory::updateQuickDateFilter()
+{
+    if (!mActivePanel || !mDateDirectionCombo || !mDateAmountSpinner || !mDateUnitCombo)
+    {
+        return;
+    }
+    LLInventoryFilter& filter = getCurrentFilter();
+    const U32 hours = filter.getHoursAgo();
+    const bool days = hours > 0 && (hours % 24) == 0;
+    mDateUnitCombo->setValue(days ? "days" : "hours");
+    mDateAmountSpinner->setValue((S32)(days ? hours / 24 : hours));
+    mDateDirectionCombo->setValue(filter.getDateSearchDirection() == LLInventoryFilter::FILTERDATEDIRECTION_OLDER ? "older" : "newer");
+}
+// </FS>
 
 void LLPanelMainInventory::resetAllItemsFilters()
 {
@@ -992,8 +1083,14 @@ bool LLPanelMainInventory::isAnyFilterChecked(const LLSD& userdata)
             // If either of the three filter checks are true, Is Not Default, Filter Creator Type is not set to all creators,
             // and Show Folder State is set to show folder state then we need to turn on the Show Filter Button check higlight,
             // so return true if any of these are true.
-            return filter.isNotDefault() || filter.getFilterCreatorType() != LLInventoryFilter::FILTERCREATOR_ALL ||
+            // <FS> The My Creations tab always filters by creator; that alone doesn't count as a change
+            //return filter.isNotDefault() || filter.getFilterCreatorType() != LLInventoryFilter::FILTERCREATOR_ALL ||
+            //       filter.getShowFolderState() == LLInventoryFilter::SHOW_ALL_FOLDERS;
+            const LLInventoryFilter::EFilterCreatorType default_creator = (mActivePanel == mMyCreationsPanel)
+                ? LLInventoryFilter::FILTERCREATOR_SELF : LLInventoryFilter::FILTERCREATOR_ALL;
+            return filter.isNotDefault() || filter.getFilterCreatorType() != default_creator ||
                    filter.getShowFolderState() == LLInventoryFilter::SHOW_ALL_FOLDERS;
+            // </FS>
         }
     }
 
@@ -1331,6 +1428,7 @@ void LLPanelMainInventory::onFilterSelected()
         LLInventoryModelBackgroundFetch::instance().start();
     }
     updateFilterDropdown(&filter);  // <FS:Zi> Filter dropdown
+    updateQuickDateFilter(); // <FS/> Quick date filter
     setFilterTextFromFilter();
     // <FS:PP> FIRE-35598: Custom filters in inventory (feature idea: Catznip)
     if (mInboxPanel && mActivePanel)

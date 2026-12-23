@@ -118,6 +118,7 @@ set(viewer_SOURCE_FILES
     fsconsoleutils.cpp
     fscontactsfriendsmenu.cpp
     fsdata.cpp
+    fsdownloadtopc.cpp
     fsdroptarget.cpp
     fsexportperms.cpp
     fsfloateraddtocontactset.cpp
@@ -140,6 +141,7 @@ set(viewer_SOURCE_FILES
     fsfloaterimport.cpp
     fsfloaterinventoryfolderpicker.cpp
     fsfloaterinventoryorganizer.cpp
+    fsgesturecomposition.cpp
     fsinventoryuuidreport.cpp
     fsaiassistant.cpp
     fsaiautosuggest.cpp
@@ -1023,6 +1025,7 @@ set(viewer_HEADER_FILES
     fsconsoleutils.h
     fscontactsfriendsmenu.h
     fsdata.h
+    fsdownloadtopc.h
     fsdroptarget.h
     fsexportperms.h
     fsfloateraddtocontactset.h
@@ -1044,6 +1047,7 @@ set(viewer_HEADER_FILES
     fsfloaterimport.h
     fsfloaterinventoryfolderpicker.h
     fsfloaterinventoryorganizer.h
+    fsgesturecomposition.h
     fsinventoryuuidreport.h
     fsaiassistant.h
     fsaiautosuggest.h

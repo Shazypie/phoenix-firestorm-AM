@@ -55,6 +55,7 @@ class LLFloaterSidePanelContainer;
 class LLSidepanelInventory;
 class LLPanelMarketplaceInbox;
 class LLComboBox;   // <FS:Zi> Filter dropdown
+class LLSpinCtrl;   // <FS/> Quick date filter
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Class LLPanelMainInventory
@@ -214,6 +215,11 @@ protected:
     void onCollapseButtonClicked();
     void onExpandButtonClicked();
     // </FS:Zi> Inventory Collapse and Expand Buttons
+    // <FS> Quick date filter
+    void onQuickDateFilterChanged();
+    void onQuickDateFilterReset();
+    void updateQuickDateFilter();
+    // </FS>
     void onFocusReceived();
     void onSelectSearchType();
     void updateSearchTypeCombo();
@@ -240,6 +246,12 @@ private:
     LLInventoryPanel*           mRecentPanel = nullptr;
     LLInventoryPanel*           mWornItemsPanel = nullptr;
     LLInventoryPanel*           mFavoritesPanel = nullptr;
+    // <FS> My Creations tab and quick date filter
+    LLInventoryPanel*           mMyCreationsPanel = nullptr;
+    LLComboBox*                 mDateDirectionCombo = nullptr;
+    LLSpinCtrl*                 mDateAmountSpinner = nullptr;
+    LLComboBox*                 mDateUnitCombo = nullptr;
+    // </FS>
     bool                        mResortActivePanel;
     LLSaveFolderState*          mSavedFolderState;
     std::string                 mFilterText;

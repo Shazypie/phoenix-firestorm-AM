@@ -3500,8 +3500,10 @@ void LLViewerRegionImpl::buildCapabilityNames(LLSD& capabilityNames)
     capabilityNames.append("AvatarRenderInfo");
     capabilityNames.append("CharacterProperties");
     capabilityNames.append("ChatSessionRequest");
-    capabilityNames.append("PersistentChatConversationsRequest");
-    capabilityNames.append("PersistentChatHistoryRequest");
+    // <FS> Privacy: the Chat Service direct-message history is disabled
+    //capabilityNames.append("PersistentChatConversationsRequest");
+    //capabilityNames.append("PersistentChatHistoryRequest");
+    // </FS>
     capabilityNames.append("CopyInventoryFromNotecard");
     capabilityNames.append("CreateInventoryCategory");
     capabilityNames.append("DeclineFriendship");

@@ -162,6 +162,7 @@ private:
     LLCheckBoxCtrl*     mActiveCheck;
     LLButton*           mSaveBtn;
     LLButton*           mPreviewBtn;
+    LLButton*           mExportBtn; // <FS/> Gesture composition notecards
 
     LLMultiGesture*     mPreviewGesture;
     bool mDirty;

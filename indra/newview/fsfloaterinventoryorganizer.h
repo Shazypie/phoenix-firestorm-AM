@@ -81,6 +81,8 @@ public:
         bool        all_known = true; // false if any item inside hides its asset
         bool        has_no_copy = false;    // true if any item inside is no-copy
         bool        has_full_perm = false;  // true if any item inside is full permission
+        bool        has_own = false;        // true if any item inside was created by you
+        bool        has_others = false;     // true if any item inside was created by someone else
     };
 
 private:
@@ -141,6 +143,7 @@ private:
     LLComboBox*         mKeepCombo = nullptr;
     LLCheckBoxCtrl*     mExcludeNoCopyCheck = nullptr;
     LLCheckBoxCtrl*     mExcludeFullPermCheck = nullptr;
+    LLCheckBoxCtrl*     mCreatedByMeCheck = nullptr;
     LLComboBox*         mDupTypeCombo = nullptr;
     LLLineEditor*       mDupKeyword = nullptr;
     LLLineEditor*       mDupDateFrom = nullptr;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <floater
  legacy_header_height="18"
- height="475"
+ height="501"
  layout="topleft"
  name="gesture_preview"
  help_topic="gesture_preview"
@@ -371,4 +371,16 @@
      name="save_btn"
      top_delta="0"
      width="80" />
+    <!-- <FS> Gesture composition notecards -->
+    <button
+     follows="top|left"
+     height="20"
+     label="Export Composition to Notecard"
+     layout="topleft"
+     left="20"
+     name="export_composition_btn"
+     tool_tip="Write this gesture's details and steps to a notecard in the same folder. Save your changes first."
+     top_pad="6"
+     width="245" />
+    <!-- </FS> -->
 </floater>

@@ -182,6 +182,7 @@ LLViewerFolderDictionary::LLViewerFolderDictionary()
     addEntry(LLFolderType::FT_FIRESTORM,            new ViewerFolderEntry("Firestorm",              "Inv_FirestormOpen",    "Inv_FirestormClosed",  false,     true));
     addEntry(LLFolderType::FT_PHOENIX,              new ViewerFolderEntry("Phoenix",                "Inv_PhoenixOpen",      "Inv_PhoenixClosed",    false,     true));
     addEntry(LLFolderType::FT_RLV,                  new ViewerFolderEntry("RLV",                    "Inv_RLVOpen",          "Inv_RLVClosed",        false,     true));
+    addEntry(LLFolderType::FT_MAKEOVER,             new ViewerFolderEntry("Make Over Studio",       "Inv_MakeoverOpen",     "Inv_MakeoverClosed",   false,     false)); // <FS/> Make Over Studio
     // </FS:Ansariel> Special Firestorm folder
 
     // <FS:Ansariel> OpenSim HG-support

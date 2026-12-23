@@ -60,6 +60,7 @@ public:
     void            onClickPublish();
     // <FS> Upload files from this computer into the object
     void            onClickUploadFromComputer();
+    void            onClickDownloadToPC();
     // Files dragged from the computer onto this panel. Returns true if they would be
     // accepted; uploads them when drop is true.
     bool            handleFilesDropped(const std::vector<std::string>& files, bool drop);

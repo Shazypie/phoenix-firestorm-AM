@@ -3386,17 +3386,27 @@ Low ↔ Lwst
              top_pad="1"
              name="btn_reset_scripts"
              width="90" />
-            <!-- <FS> Upload scripts and notecards into the object -->
+            <!-- <FS> Upload files from this computer into the object, and download your own creations from it -->
             <button
              follows="left|top"
              height="18"
-             label="Upload from Computer..."
+             label="Upload from PC..."
              layout="topleft"
              top="45"
              left="10"
              name="button upload"
              tool_tip="Upload scripts, notecards, textures, sounds, .anim animations and glTF materials from this computer into the contents of the selected object. You can also drag files from your computer onto this tab. Textures, sounds, animations and materials cost the usual upload fee."
-             width="275" />
+             width="136" />
+            <button
+             follows="left|top"
+             height="18"
+             label="Download to PC..."
+             layout="topleft"
+             top_delta="0"
+             left_pad="3"
+             name="button download"
+             tool_tip="Save the items you created in the contents of the selected object to a folder on this computer: textures as PNG, sounds, animations, scripts, notecards, gestures, landmarks, wearables, materials and settings. Each type goes into its own sub folder."
+             width="136" />
             <!-- </FS> -->
             <filter_editor
              follows="left|top|right"

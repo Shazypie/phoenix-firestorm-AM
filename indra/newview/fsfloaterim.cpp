@@ -1942,12 +1942,31 @@ void FSFloaterIM::draw()
     // The floater presents both model-owned local reads and account-scoped service
     // work without scheduling either source from draw().
     static LLCachedControl<bool> showLogHistory(gSavedPerAccountSettings, "LogShowHistory");
-    const bool loading =
-        mSession &&
-        mIsP2PChat &&
-        showLogHistory &&
-        (mSession->isChatHistoryLoading() ||
-            LLChatServiceHistory::getSnapshot(mSession->mOtherParticipantID).service_work_active);
+    // Wait this long after opening for the first server history sync to start.
+    constexpr F64 FIRST_SYNC_GRACE_SECONDS = 5.0;
+
+    const bool history_shown = mSession && mIsP2PChat && showLogHistory;
+    bool service_loading = false;
+    if (history_shown && !mServiceHistoryShown)
+    {
+        const F64 now = LLTimer::getTotalSeconds();
+        if (mFirstDrawTime == 0.0)
+        {
+            mFirstDrawTime = now;
+        }
+        service_loading = LLChatServiceHistory::getSnapshot(mSession->mOtherParticipantID).service_work_active;
+        if (service_loading)
+        {
+            mServiceSyncSeen = true;
+        }
+        else if (mServiceSyncSeen || now - mFirstDrawTime > FIRST_SYNC_GRACE_SECONDS)
+        {
+            // Later syncs after each IM merge new rows quietly.
+            mServiceHistoryShown = true;
+        }
+    }
+
+    const bool loading = history_shown && (mSession->isChatHistoryLoading() || service_loading);
 
     if (loading != mChatLoadingVisible)
     {
