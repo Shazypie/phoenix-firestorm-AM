@@ -46,12 +46,15 @@ public static class ServerApp
                 if (!ToolPolicy.All.TryGetValue(name, out var policy)) return Error($"Unknown tool: {name}");
                 try
                 {
-                    if (Catalog.Tools.FirstOrDefault(t => t.Name == name) is { } tool) tool.Arguments(context.Params?.Arguments);
-                    var answer = await viewer.RequestAsync("FSMCP", "authorize", new OSDMap
+                    var arguments = Catalog.Tools.FirstOrDefault(t => t.Name == name)?.Arguments(context.Params?.Arguments);
+                    var question = new OSDMap
                     {
                         ["tool"] = name, ["category"] = policy.Category, ["access"] = policy.Access,
                         ["summary"] = JsonSerializer.Serialize(context.Params?.Arguments),
-                    }, ApprovalTimeout, ct);
+                    };
+                    if (ToolPolicy.PriceArguments.TryGetValue(name, out var price) && arguments?.ContainsKey(price) == true)
+                        question["price"] = arguments[price];
+                    var answer = await viewer.RequestAsync("FSMCP", "authorize", question, ApprovalTimeout, ct);
                     if (!answer["allowed"].AsBoolean()) return Error("Firestorm did not allow this: " + answer["reason"].AsString());
                     return await next(context, ct);
                 }

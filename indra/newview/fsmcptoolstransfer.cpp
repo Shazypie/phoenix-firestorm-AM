@@ -361,7 +361,8 @@ namespace
         const S32 most = gSavedSettings.getS32("FSMCPDailyLimit");
         return llsd::map("texture", benefits.getTextureUploadCost(), "texture_over_1024", benefits.getTextureUploadCost(2048, 2048),
             "sound", benefits.getSoundUploadCost(), "animation", benefits.getAnimationUploadCost(), "script", 0, "notecard", 0,
-            "balance", gStatusBar ? gStatusBar->getBalance() : 0, "daily_limit", most, "left_today", llmax(0, most - spentToday()));
+            "balance", gStatusBar ? gStatusBar->getBalance() : 0, "daily_limit", most, "left_today", llmax(0, most - spentToday()),
+            "asks_above", gSavedSettings.getS32("FSMCPAskAbove"));
     }
 
     LLSD waiting(const std::string& window, const LLSD& key = LLSD())

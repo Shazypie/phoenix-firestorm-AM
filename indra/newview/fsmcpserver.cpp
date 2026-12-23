@@ -86,6 +86,7 @@ FSMCPServer::FSMCPServer()
     add("serverStatus", "Report whether the MCP server is [\"running\"], with a [\"message\"]",
         &FSMCPServer::serverStatus, llsd::map("running", LLSD()));
     add("authorize", "Ask whether [\"tool\"] in [\"category\"] may run with [\"access\"] read, change or always.\n"
+        "[\"price\"] is the most L$ it can cost, for tools that refuse to cost more.\n"
         "Replies with [\"allowed\"] and [\"reason\"], after asking the user when needed",
         &FSMCPServer::authorize, llsd::map("tool", LLSD(), "category", LLSD(), "access", LLSD(), "reply", LLSD()));
     add("getPermissions", "Reply with the permission of every category: off, read, ask or allow",
@@ -270,6 +271,12 @@ void FSMCPServer::authorize(const LLSD& request)
     {
         return finish(request, false, "The " + category + " category is read only in Preferences > MCP.");
     }
+    // The user chose an amount that is not worth a question. The daily limit still applies.
+    const S32 ask_above = gSavedSettings.getS32("FSMCPAskAbove");
+    if (ask_above > 0 && request.has("price") && request["price"].asInteger() >= 0 && request["price"].asInteger() <= ask_above)
+    {
+        return finish(request, true, "");
+    }
     if (access == "change" && permission == "allow")
     {
         return finish(request, true, "");
@@ -305,7 +312,8 @@ void FSMCPServer::finish(const LLSD& request, bool allowed, const std::string& r
     const std::string tool = request["tool"].asString();
     // Arguments may hold private text, so only the tool name is logged.
     LL_INFOS("MCP") << tool << (allowed ? " allowed" : " refused: " + reason) << LL_ENDL;
-    mRecentActions.push_front(LLDate::now().toLocalDateString("%H:%M:%S") + "  " + tool + (allowed ? "" : "  (refused)"));
+    mRecentActions.push_front(LLDate::now().toLocalDateString("%H:%M:%S") + "  " + tool
+        + (request.has("price") ? llformat("  (up to L$%d)", request["price"].asInteger()) : "") + (allowed ? "" : "  (refused)"));
     if (mRecentActions.size() > MAX_RECENT_ACTIONS)
     {
         mRecentActions.pop_back();

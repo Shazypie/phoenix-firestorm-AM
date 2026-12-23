@@ -429,7 +429,8 @@ namespace
     LLSD money_left()
     {
         const S32 most = gSavedSettings.getS32("FSMCPDailyLimit");
-        return llsd::map("balance", balance(), "daily_limit", most, "spent_today", spentToday(), "left_today", llmax(0, most - spentToday()));
+        return llsd::map("balance", balance(), "daily_limit", most, "spent_today", spentToday(), "left_today", llmax(0, most - spentToday()),
+            "asks_above", gSavedSettings.getS32("FSMCPAskAbove"));
     }
 
     // Counts the amount, sends, then waits to see the balance go down.

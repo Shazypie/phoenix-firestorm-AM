@@ -193,7 +193,7 @@ public static class Catalog
         new("upload_notecard", "uploads", "change", "Upload a text file as a notecard, to inventory or into an object.", "path:str! name:str folder_id:id object_id:id"),
         new("upload_folder", "uploads", "change", "Upload every script and notecard file in a folder, keeping subfolders. These are free.", "path:str! folder_id:id"),
         new("upload_files_to_object", "uploads", "always", "Upload files straight into an object: scripts, notecards, textures, sounds, animations and glTF materials. "
-            + "Firestorm asks the user first if it costs L$.", "object_id:id! link:int paths:strs!"),
+            + "Firestorm asks the user first if it costs L$, unless the total is within cost and the amount the user allows.", "object_id:id! link:int paths:strs! cost:int"),
         new("upload_texture", "uploads", "always", "Upload an image. May cost L$.", "path:str! name:str folder_id:id cost:int!"),
         new("upload_sound", "uploads", "always", "Upload a WAV sound, up to 30 seconds. May cost L$.", "path:str! name:str folder_id:id cost:int!"),
         new("upload_animation", "uploads", "always", "Upload an .anim animation. May cost L$.", "path:str! name:str folder_id:id cost:int!"),

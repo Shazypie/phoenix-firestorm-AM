@@ -73,7 +73,9 @@ namespace FSBulkUpload
     // .lua and .luau as a Lua script (when allow_lua is true), .txt and .md as a notecard.
     // Textures, sounds, .anim animations and glTF materials are uploaded to inventory
     // the usual way, for the usual fee after a cost prompt, and a copy is put into the object.
-    void uploadFilesToObject(const LLUUID& object_id, const std::vector<std::string>& filenames, bool allow_lua);
+    // If approve is given and returns true for the total cost, there is no cost prompt.
+    void uploadFilesToObject(const LLUUID& object_id, const std::vector<std::string>& filenames, bool allow_lua,
+                             const std::function<bool(S32 cost)>& approve = nullptr);
 
     // Asks for files on this computer and passes them to uploadFilesToObject.
     void pickAndUploadToObject(const LLUUID& object_id, bool allow_lua);

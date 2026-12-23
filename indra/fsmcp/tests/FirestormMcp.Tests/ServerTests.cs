@@ -117,6 +117,27 @@ public sealed class ServerTests : IAsyncLifetime
         Assert.DoesNotContain(viewer.Requests, r => r.Data["op"].AsString() is "authorize" or "call");
     }
 
+    [Theory]
+    [InlineData("pay_avatar", """{"agent_id":"0f0f0f0f-1111-2222-3333-444444444444","amount":10}""", 10)]
+    [InlineData("upload_texture", """{"path":"/a.png","cost":25}""", 25)]
+    [InlineData("upload_files_to_object", """{"object_id":"0f0f0f0f-1111-2222-3333-444444444444","paths":["/a.png"]}""", null)]
+    [InlineData("set_for_sale", """{"object_id":"0f0f0f0f-1111-2222-3333-444444444444","for_sale":true,"price":5}""", null)]
+    public async Task Tells_the_viewer_the_price_only_when_the_tool_keeps_to_it(string tool, string arguments, int? price)
+    {
+        await using var client = await Connect();
+        await client.CallToolAsync(tool, System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object?>>(arguments));
+        var ask = viewer.Requests.Single(r => r.Data["op"].AsString() == "authorize").Data;
+        Assert.Equal(price, ask.TryGetValue("price", out var sent) ? sent.AsInteger() : null);
+    }
+
+    [Fact]
+    public void Every_priced_tool_has_its_price_argument_and_the_limit_is_out_of_reach()
+    {
+        foreach (var (tool, argument) in ToolPolicy.PriceArguments)
+            Assert.Contains($" {argument}:int", Catalog.Tools.Single(t => t.Name == tool).Parameters);
+        Assert.Throws<ViewerException>(() => ProtectedData.CheckWritable("FSMCPAskAbove"));
+    }
+
     [Fact]
     public async Task Pictures_from_firestorm_reach_the_agent_and_are_deleted()
     {

@@ -418,7 +418,7 @@ These open or highlight things on the user's screen, so the user can watch and t
 
 - Second Life permissions always apply. Agents can't read or change no-modify items, or export content the user has no right to export.
 - Objects must be loaded in the region around the avatar.
-- Anything that costs L$ shows the price and asks first, within a daily limit.
+- Anything that costs L$ shows the price and asks first, within a daily limit. The user can choose an amount below which uploads, payments and purchases don't ask.
 - Applying an environment to a parcel or region always asks first.
 - Agents have no tool that can approve a confirmation.
 - The server runs only on the user's own computer and needs an access token.

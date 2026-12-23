@@ -764,24 +764,41 @@ http_headers = { Authorization = "Bearer [TOKEN]" }</panel.string>
              height="23"
              increment="10"
              label="Most L$ agents may spend in a day"
-             label_width="220"
+             label_width="270"
              layout="topleft"
              left="10"
              max_val="1000000"
              min_val="0"
              name="FSMCPDailyLimit"
              top="200"
-             width="320" />
+             width="370" />
+            <spinner
+             control_name="FSMCPAskAbove"
+             decimal_digits="0"
+             follows="left|top"
+             height="23"
+             increment="10"
+             label="Ask me only when it costs more than L$"
+             label_width="270"
+             layout="topleft"
+             left="10"
+             max_val="1000000"
+             min_val="0"
+             name="FSMCPAskAbove"
+             top="232"
+             width="370" />
             <text
              follows="left|top"
-             height="45"
+             height="90"
              layout="topleft"
              left="10"
              name="limit_note"
-             top="232"
+             top="267"
              width="505"
              word_wrap="true">
-                0 means agents can't spend anything. Firestorm still asks you before every payment and every upload that costs L$.
+                With a daily limit of 0, agents can't spend anything. With 0 in the second box, Firestorm asks every time.
+
+Any other amount lets agents upload, pay and buy without asking, as long as each one costs no more than that and the day's total stays within the limit. This needs Uploads or Money set to "Ask me first" or "Allow" on the Permissions tab.
             </text>
         </panel>
         <panel

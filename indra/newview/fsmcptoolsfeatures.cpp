@@ -470,9 +470,19 @@ namespace
         {
             object->getRegion()->getSimulatorFeatures(features);
         }
-        FSBulkUpload::uploadFilesToObject(object->getID(), files, features["LuaScriptsEnabled"].asBoolean());
+        FSBulkUpload::uploadFilesToObject(object->getID(), files, features["LuaScriptsEnabled"].asBoolean(),
+            [&args](S32 cost)
+            {
+                if (!args.has("cost") || cost > args["cost"].asInteger() || cost > gSavedSettings.getS32("FSMCPAskAbove")
+                    || cost > gSavedSettings.getS32("FSMCPDailyLimit") - spentToday())
+                {
+                    return false; // Firestorm asks the user instead
+                }
+                spend(cost);
+                return true;
+            });
         return llsd::map("started", true, "files", (S32)files.size(), "note",
-            "Scripts and notecards are free. For anything else Firestorm shows the user the price and asks first. Check with list_object_contents.");
+            "Scripts and notecards are free. For anything else Firestorm may show the user the price and ask first. Check with list_object_contents.");
     }
 }
 

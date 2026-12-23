@@ -1057,7 +1057,8 @@ bool FSBulkUpload::isObjectUploadFile(const std::string& filename)
                 || asset_type == LLAssetType::AT_ANIMATION));
 }
 
-void FSBulkUpload::uploadFilesToObject(const LLUUID& object_id, const std::vector<std::string>& filenames, bool allow_lua)
+void FSBulkUpload::uploadFilesToObject(const LLUUID& object_id, const std::vector<std::string>& filenames, bool allow_lua,
+                                       const std::function<bool(S32 cost)>& approve)
 {
     std::string skipped;
     const std::vector<ObjectUploadFile> files = classify_object_files(filenames, allow_lua, skipped);
@@ -1120,6 +1121,11 @@ void FSBulkUpload::uploadFilesToObject(const LLUUID& object_id, const std::vecto
         args["COUNT"] = paid_count;
         args["BALANCE"] = balance;
         LLNotificationsUtil::add("NotEnoughMoneyForBulkUpload", args);
+        return;
+    }
+    if (approve && approve(total_cost))
+    {
+        start();
         return;
     }
     LLSD args;
