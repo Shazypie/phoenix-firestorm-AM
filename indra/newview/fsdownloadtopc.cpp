@@ -75,7 +75,7 @@ namespace
         const char* extension;
     };
 
-    const TypeInfo* type_info(LLAssetType::EType type)
+    const TypeInfo* download_type_info(LLAssetType::EType type)
     {
         static const std::map<LLAssetType::EType, TypeInfo> types =
         {
@@ -363,7 +363,7 @@ namespace
         for (const LLPointer<LLViewerInventoryItem>& item : source.items)
         {
             const LLAssetType::EType type = item->getType();
-            const TypeInfo* info = type_info(type);
+            const TypeInfo* info = download_type_info(type);
             if (!info)
             {
                 continue;
@@ -664,7 +664,7 @@ namespace
 
 bool FSDownloadToPC::isDownloadable(const LLInventoryItem* item)
 {
-    return item && item->getCreatorUUID() == gAgentID && type_info(item->getType()) != nullptr;
+    return item && item->getCreatorUUID() == gAgentID && download_type_info(item->getType()) != nullptr;
 }
 
 bool FSDownloadToPC::canDownload(const LLUUID& inventory_id)
