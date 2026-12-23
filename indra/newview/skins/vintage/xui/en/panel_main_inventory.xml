@@ -929,6 +929,19 @@
 			show_item_link_overlays="true">
 				<folder double_click_override="true"/>
 		</favorites_inventory_panel>
+		<!-- <FS> My Creations: only items you created or uploaded, in their folders -->
+		<inventory_panel
+			border="false"
+			bevel_style="in"
+			follows="all"
+			label="My Creations"
+			help_topic="my_inventory_tab"
+			layout="topleft"
+			name="My Creations"
+			show_item_link_overlays="true">
+				<folder double_click_override="true"/>
+		</inventory_panel>
+		<!-- </FS> -->
 	</tab_container>
 
 	</panel>

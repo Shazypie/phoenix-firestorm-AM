@@ -67,6 +67,7 @@
 #include "llfloaterperms.h"
 #include "llviewerassetupload.h"
 #include "fsbulkupload.h" // <FS> Upload scripts and notecards into the object
+#include "fsdownloadtopc.h" // <FS/> Download to PC
 // [RLVa:KB] - Checked: 2011-05-22 (RLVa-1.3.1a)
 #include "rlvhandler.h"
 #include "rlvlocks.h"
@@ -101,6 +102,10 @@ bool LLPanelContents::postBuild()
     if (LLButton* upload_btn = findChild<LLButton>("button upload"))
     {
         upload_btn->setClickedCallback([this](LLUICtrl*, const LLSD&) { onClickUploadFromComputer(); });
+    }
+    if (LLButton* download_btn = findChild<LLButton>("button download"))
+    {
+        download_btn->setClickedCallback([this](LLUICtrl*, const LLSD&) { onClickDownloadToPC(); });
     }
     // </FS>
 
@@ -147,6 +152,10 @@ void LLPanelContents::getState(LLViewerObject *objectp )
         if (LLView* upload_btn = findChildView("button upload"))
         {
             upload_btn->setEnabled(false);
+        }
+        if (LLView* download_btn = findChildView("button download"))
+        {
+            download_btn->setEnabled(false);
         }
         // </FS>
         return;
@@ -228,6 +237,11 @@ void LLPanelContents::getState(LLViewerObject *objectp )
     if (LLView* upload_btn = findChildView("button upload"))
     {
         upload_btn->setEnabled(has_create_cap && new_button_enabled);
+    }
+    // Download to PC only reads the contents, so it needs no edit rights; the creator check is done per item.
+    if (LLView* download_btn = findChildView("button download"))
+    {
+        download_btn->setEnabled(all_volume && (single_root || (object_count == 1)) && !objectp->isPermanentEnforced());
     }
     // </FS>
 
@@ -472,6 +486,22 @@ void LLPanelContents::onClickUploadFromComputer()
     {
         FSBulkUpload::pickAndUploadToObject(object->getID(), mLastLuaRegion);
     }
+}
+
+void LLPanelContents::onClickDownloadToPC()
+{
+    const bool children_ok = true;
+    LLViewerObject* object = LLSelectMgr::getInstance()->getSelection()->getFirstRootObject(children_ok);
+    if (!object)
+    {
+        return;
+    }
+    std::string name;
+    if (LLSelectNode* node = LLSelectMgr::getInstance()->getSelection()->findNode(object))
+    {
+        name = node->mName;
+    }
+    FSDownloadToPC::downloadObjectContents(object->getID(), name);
 }
 
 bool LLPanelContents::handleFilesDropped(const std::vector<std::string>& files, bool drop)

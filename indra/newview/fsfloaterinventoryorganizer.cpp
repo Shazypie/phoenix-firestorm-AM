@@ -29,6 +29,7 @@
 
 #include "fsfloaterinventoryorganizer.h"
 
+#include "llagent.h"
 #include "llavatarname.h"
 #include "llbutton.h"
 #include "llcallbacklist.h"
@@ -321,6 +322,7 @@ bool FSFloaterInventoryOrganizer::postBuild()
     mKeepCombo = getChild<LLComboBox>("dup_keep_combo");
     mExcludeNoCopyCheck = getChild<LLCheckBoxCtrl>("dup_exclude_nocopy_check");
     mExcludeFullPermCheck = getChild<LLCheckBoxCtrl>("dup_exclude_fullperm_check");
+    mCreatedByMeCheck = getChild<LLCheckBoxCtrl>("dup_created_by_me_check");
     mDupTypeCombo = getChild<LLComboBox>("dup_type_combo");
     mDupKeyword = getChild<LLLineEditor>("dup_keyword");
     mDupDateFrom = getChild<LLLineEditor>("dup_date_from");
@@ -356,6 +358,7 @@ bool FSFloaterInventoryOrganizer::postBuild()
     mKeepCombo->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
     mExcludeNoCopyCheck->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
     mExcludeFullPermCheck->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
+    mCreatedByMeCheck->setCommitCallback([this](LLUICtrl*, const LLSD&) { findDuplicates(); });
 
     // Filters only narrow down what was found, so they do not search again.
     mDupTypeCombo->setCommitCallback([this](LLUICtrl*, const LLSD&) { refreshDupList(); });
@@ -553,6 +556,14 @@ const FSFloaterInventoryOrganizer::FolderInfo& FSFloaterInventoryOrganizer::getF
             {
                 info.has_no_copy = info.has_no_copy || is_no_copy(item);
                 info.has_full_perm = info.has_full_perm || is_full_perm(item);
+                if (item->getCreatorUUID() == gAgentID)
+                {
+                    info.has_own = true;
+                }
+                else
+                {
+                    info.has_others = true;
+                }
             }
             parts.push_back("i|" + normalized_name(item->getName()) + "|" + std::to_string((S32)item->getType())
                             + "|" + (asset_id.notNull() ? asset_id.asString() : std::string("?")));
@@ -577,6 +588,8 @@ const FSFloaterInventoryOrganizer::FolderInfo& FSFloaterInventoryOrganizer::getF
             info.newest = std::max(info.newest, child.newest);
             info.has_no_copy = info.has_no_copy || child.has_no_copy;
             info.has_full_perm = info.has_full_perm || child.has_full_perm;
+            info.has_own = info.has_own || child.has_own;
+            info.has_others = info.has_others || child.has_others;
             parts.push_back("f|" + normalized_name(cat->getName()) + "|" + child.signature);
         }
     }
@@ -756,6 +769,7 @@ void FSFloaterInventoryOrganizer::findDuplicates()
     const bool same_folder_only = mSameFolderCheck->get();
     const bool exclude_no_copy = mExcludeNoCopyCheck->get();
     const bool exclude_full_perm = mExcludeFullPermCheck->get();
+    const bool created_by_me = mCreatedByMeCheck->get();
     mKeepNewest = mKeepCombo->getValue().asString() == "newest";
     const uuid_vec_t skipped_roots = excludedRoots();
 
@@ -777,6 +791,11 @@ void FSFloaterInventoryOrganizer::findDuplicates()
             // item is left out too. Its other items are still compared one by one.
             const FolderInfo& info = getFolderInfo(cat->getUUID());
             if ((exclude_no_copy && info.has_no_copy) || (exclude_full_perm && info.has_full_perm))
+            {
+                continue;
+            }
+            // Created by me: only a folder holding your own creations and nothing made by others.
+            if (created_by_me && (!info.has_own || info.has_others))
             {
                 continue;
             }
@@ -817,6 +836,10 @@ void FSFloaterInventoryOrganizer::findDuplicates()
                 continue;
             }
             if ((exclude_no_copy && is_no_copy(item)) || (exclude_full_perm && is_full_perm(item)))
+            {
+                continue;
+            }
+            if (created_by_me && item->getCreatorUUID() != gAgentID)
             {
                 continue;
             }

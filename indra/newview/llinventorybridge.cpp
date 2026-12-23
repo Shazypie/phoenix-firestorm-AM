@@ -90,6 +90,7 @@
 #include "rlvlocks.h"
 // [/RLVa:KB]
 #include "fsgesturecomposition.h" // <FS/> Gesture composition notecards
+#include "fsdownloadtopc.h" // <FS/> Download to PC
 // <FS:TT> Client LSL Bridge
 #include "fslslbridge.h"
 #include "aoengine.h"
@@ -950,6 +951,15 @@ void LLInvFVBridge::getClipboardEntries(bool show_asset_id,
             && !gInventory.isObjectDescendentOf(mUUID, gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH)))
         {
             items.push_back(std::string("Fetch UUID Report"));
+        }
+        // </FS>
+
+        // <FS> Download to PC: save items you created, or a folder holding some, to this computer
+        if (is_agent_inventory && !single_folder_root
+            && !gInventory.isObjectDescendentOf(mUUID, gInventory.findCategoryUUIDForType(LLFolderType::FT_TRASH))
+            && FSDownloadToPC::canDownload(mUUID))
+        {
+            items.push_back(std::string("Download to PC"));
         }
         // </FS>
 

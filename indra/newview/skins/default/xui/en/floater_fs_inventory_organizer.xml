@@ -302,6 +302,16 @@
        label="Full Perms"
        name="dup_exclude_fullperm_check"
        tool_tip="Leave out items you can copy, modify and transfer, and folders with any such item inside, so they are not listed as duplicates." />
+      <check_box
+       follows="left|top"
+       height="20"
+       layout="topleft"
+       left="506"
+       top="61"
+       width="130"
+       label="Created by me"
+       name="dup_created_by_me_check"
+       tool_tip="List only duplicates of items you created, and folders that hold only items you created." />
       <scroll_list
        name="dup_list"
        layout="topleft"

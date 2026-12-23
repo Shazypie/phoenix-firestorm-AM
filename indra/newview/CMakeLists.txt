@@ -118,6 +118,7 @@ set(viewer_SOURCE_FILES
     fsconsoleutils.cpp
     fscontactsfriendsmenu.cpp
     fsdata.cpp
+    fsdownloadtopc.cpp
     fsdroptarget.cpp
     fsexportperms.cpp
     fsfloateraddtocontactset.cpp
@@ -1022,6 +1023,7 @@ set(viewer_HEADER_FILES
     fsconsoleutils.h
     fscontactsfriendsmenu.h
     fsdata.h
+    fsdownloadtopc.h
     fsdroptarget.h
     fsexportperms.h
     fsfloateraddtocontactset.h

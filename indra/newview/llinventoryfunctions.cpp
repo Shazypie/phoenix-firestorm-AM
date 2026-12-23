@@ -45,6 +45,7 @@
 // newview includes
 #include "fsgesturecomposition.h" // <FS/> Gesture composition notecards
 #include "fsinventoryuuidreport.h" // <FS> UUID Fetch Report
+#include "fsdownloadtopc.h" // <FS/> Download to PC
 #include "llappearancemgr.h"
 #include "llappviewer.h"
 #include "llavataractions.h"
@@ -3633,6 +3634,22 @@ void LLInventoryAction::doToSelected(LLInventoryModel* model, LLFolderView* root
             }
         }
         FSGestureComposition::create(ids);
+        return;
+    }
+    // </FS>
+
+    // <FS> Download to PC
+    if ("fs_download_to_pc" == action)
+    {
+        uuid_vec_t ids;
+        for (LLFolderViewItem* folder_item : selected_items)
+        {
+            if (auto view_model = dynamic_cast<LLFolderViewModelItemInventory*>(folder_item->getViewModelItem()))
+            {
+                ids.push_back(view_model->getUUID());
+            }
+        }
+        FSDownloadToPC::downloadInventory(ids);
         return;
     }
     // </FS>

@@ -16047,6 +16047,44 @@ Gesture composition notecards created: [COUNT] of [TOTAL]. These gestures could 
   </notification>
   <notification
    icon="alertmodal.tga"
+   name="FSDownloadToPCNothing"
+   type="notify">
+Nothing to download. Only items you created can be saved to your computer: textures, sounds, animations, scripts, notecards, gestures, landmarks, clothing, body parts, materials and settings.
+  </notification>
+  <notification
+   icon="notify.tga"
+   name="FSDownloadToPCStarted"
+   type="notify">
+Downloading [COUNT] items to your computer...
+  </notification>
+  <notification
+   icon="notify.tga"
+   name="FSDownloadToPCDone"
+   type="notify">
+Saved [COUNT] items to [PATH]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSDownloadToPCFailed"
+   type="notify">
+    <tag>fail</tag>
+Saved [COUNT] of [TOTAL] items to [PATH]. These could not be downloaded:[FAILED]
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSDownloadToPCBusy"
+   type="notify">
+A download to your computer is already running. Try again when it has finished.
+  </notification>
+  <notification
+   icon="alertmodal.tga"
+   name="FSDownloadToPCObjectGone"
+   type="notify">
+    <tag>fail</tag>
+The object is no longer in view, so its contents could not be downloaded.
+  </notification>
+  <notification
+   icon="alertmodal.tga"
    name="FSMCPConfirmAction"
    type="alertmodal">
 An AI agent wants to use [TOOL] ([CATEGORY]):
